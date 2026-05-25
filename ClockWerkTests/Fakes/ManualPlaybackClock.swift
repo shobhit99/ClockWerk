@@ -8,14 +8,14 @@ final class ManualPlaybackClock: PlaybackClock, @unchecked Sendable {
     private(set) var isRunning = false
 
     nonisolated func start(_ tick: @escaping @MainActor (Double) -> Void) {
-        Task { @MainActor in
+        MainActor.assumeIsolated {
             self.callback = tick
             self.isRunning = true
         }
     }
 
     nonisolated func stop() {
-        Task { @MainActor in
+        MainActor.assumeIsolated {
             self.isRunning = false
             self.callback = nil
         }
