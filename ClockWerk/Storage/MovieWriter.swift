@@ -2,6 +2,10 @@ import Foundation
 import CoreMedia
 import AVFoundation
 
+// CMSampleBuffer is internally thread-safe (ref-counted CoreFoundation type); declaring
+// @unchecked Sendable lets it cross actor boundaries in Swift 6 strict concurrency mode.
+extension CMSampleBuffer: @unchecked @retroactive Sendable {}
+
 enum MovieWriterTrack: String, Sendable {
     case video, mic, systemAudio
 }
