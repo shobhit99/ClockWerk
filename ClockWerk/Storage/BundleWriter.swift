@@ -129,10 +129,17 @@ actor BundleWriter {
     }
 
     private func defaultVideoSettings() -> [String: any Sendable] {
-        [
+        let compression: [String: any Sendable] = [
+            AVVideoAverageBitRateKey: 10_000_000,
+            AVVideoExpectedSourceFrameRateKey: video.fps,
+            AVVideoMaxKeyFrameIntervalKey: video.fps * 2,
+            AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel
+        ]
+        return [
             AVVideoCodecKey: AVVideoCodecType.h264.rawValue,
             AVVideoWidthKey: video.width,
-            AVVideoHeightKey: video.height
+            AVVideoHeightKey: video.height,
+            AVVideoCompressionPropertiesKey: compression
         ]
     }
 

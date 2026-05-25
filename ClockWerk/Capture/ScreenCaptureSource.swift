@@ -62,7 +62,9 @@ actor ScreenCaptureSource: NSObject, CaptureSource {
         config.minimumFrameInterval = CMTime(value: 1, timescale: 60)
         config.queueDepth = 8
         config.showsCursor = true
-        config.pixelFormat = kCVPixelFormatType_32BGRA
+        // Native format for H.264 / HEVC hardware encoder — avoids the implicit
+        // BGRA → YUV conversion that was choking the encoder with -16122.
+        config.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
         config.colorSpaceName = CGColorSpace.sRGB
         if captureSystemAudio {
             config.capturesAudio = true
@@ -126,6 +128,16 @@ actor ScreenCaptureSource: NSObject, CaptureSource {
         }
         func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
             guard type == .screen, sampleBuffer.isValid else { return }
+
+            // SCStream attaches frame info; only "complete" frames have valid pixel data.
+            // Idle / blank / suspended / started frames carry garbage that crashes the H.264 encoder.
+            guard let attachmentsArray = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]],
+                  let attachments = attachmentsArray.first,
+                  let statusRaw = attachments[.status] as? Int,
+                  let status = SCFrameStatus(rawValue: statusRaw),
+                  status == .complete else {
+                return
+            }
             continuation.yield(sampleBuffer)
         }
     }

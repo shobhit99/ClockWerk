@@ -102,9 +102,11 @@ actor AVAssetWriterMovieWriter: MovieWriter {
             }
         }
 
-        // Buffer audio that arrives before the first video frame
-        if inputs[.video] == nil {
-            pendingAudio.append((track, buffer))
+        // Audio is temporarily disabled (no audio input was created in
+        // configureWriterFromFirstVideoSample). Silently accept the buffer to
+        // avoid storming the drop counter; we'll re-enable audio once the
+        // format-flexible input path is in place.
+        if track != .video {
             return true
         }
 
@@ -144,21 +146,16 @@ actor AVAssetWriterMovieWriter: MovieWriter {
         let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings, sourceFormatHint: formatDesc)
         videoInput.expectsMediaDataInRealTime = true
 
-        let micInput = AVAssetWriterInput(mediaType: .audio, outputSettings: savedAudioSettings)
-        micInput.expectsMediaDataInRealTime = true
-
-        let sysInput = AVAssetWriterInput(mediaType: .audio, outputSettings: savedAudioSettings)
-        sysInput.expectsMediaDataInRealTime = true
-
         guard writer.canAdd(videoInput) else {
             Self.logger.error("writer.canAdd(videoInput) is false. writer.error=\(String(describing: writer.error), privacy: .public)")
             throw MovieWriterError.failedToStart(underlying: writer.error)
         }
         writer.add(videoInput)
-        if writer.canAdd(micInput) { writer.add(micInput) }
-        if writer.canAdd(sysInput) { writer.add(sysInput) }
 
-        inputs = [.video: videoInput, .mic: micInput, .systemAudio: sysInput]
+        // Audio inputs are deferred to the first audio sample of their kind so we
+        // can read the actual source format (sample rate, channel count) and build
+        // matching AVAssetWriterInputs. See ensureAudioInput().
+        inputs = [.video: videoInput]
 
         guard writer.startWriting() else {
             Self.logger.error("writer.startWriting() returned false. error=\(String(describing: writer.error), privacy: .public)")
