@@ -4,6 +4,7 @@ import CoreMedia
 @MainActor
 struct TimelineView: View {
     @ObservedObject var viewModel: EditorViewModel
+    @ObservedObject var playback: PlaybackController
 
     private enum HandleSide { case `in`, out }
 
@@ -13,12 +14,12 @@ struct TimelineView: View {
             let durationSeconds = CMTimeGetSeconds(viewModel.recording.duration)
             let inFraction  = fractionFor(viewModel.project.trim.inTime, duration: durationSeconds)
             let outFraction = fractionFor(viewModel.project.trim.outTime, duration: durationSeconds)
-            let playheadFraction = fractionFor(viewModel.playback.currentTime, duration: durationSeconds)
+            let playheadFraction = fractionFor(playback.currentTime, duration: durationSeconds)
 
             ZStack(alignment: .leading) {
-                // Background track
+                // Background track — darker than the system default for better contrast
                 Capsule()
-                    .fill(Color(NSColor.controlBackgroundColor))
+                    .fill(Color.black.opacity(0.55))
                     .frame(height: 44)
 
                 // Highlighted (kept) range
@@ -47,7 +48,7 @@ struct TimelineView: View {
             .onTapGesture(coordinateSpace: .local) { location in
                 let frac = min(max(location.x / width, 0), 1)
                 let t = CMTime(seconds: frac * durationSeconds, preferredTimescale: 600)
-                viewModel.playback.seek(to: t)
+                playback.seek(to: t)
             }
         }
     }
@@ -76,7 +77,7 @@ struct TimelineView: View {
                     trim.outTime = min(maxOut, newOut)
                 }
                 viewModel.project.trim = trim
-                viewModel.playback.updateTrim(trim)
+                playback.updateTrim(trim)
             }
     }
 

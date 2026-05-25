@@ -52,7 +52,7 @@ struct EditorView: View {
             VStack(spacing: 0) {
                 TransportControls(playback: viewModel.playback)
                     .padding(.vertical, 8)
-                TimelineView(viewModel: viewModel)
+                TimelineView(viewModel: viewModel, playback: viewModel.playback)
                     .frame(height: 56)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)

@@ -38,8 +38,12 @@ struct TransportControls: View {
     }
 
     private var timeLabel: String {
-        let cur = CMTimeGetSeconds(playback.currentTime)
+        // currentTime is absolute (within the full recording), but we display it
+        // relative to the trim's in-point so it reads naturally against the trim's
+        // total duration. Clamped to [0, duration] for safety.
+        let rawCur = CMTimeGetSeconds(playback.currentTime) - CMTimeGetSeconds(playback.trim.inTime)
         let total = CMTimeGetSeconds(playback.trim.duration)
+        let cur = max(0, min(rawCur, total))
         return "\(format(cur)) / \(format(total))"
     }
 
