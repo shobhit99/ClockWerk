@@ -11,15 +11,27 @@ struct ShapeSection: View {
             // Padding
             HStack {
                 Text("Padding").font(.callout).frame(width: 80, alignment: .leading)
-                Slider(value: paddingBinding, in: 0...0.2)
-                Button("Reset") { viewModel.project.padding = 0.08 }.controlSize(.small)
+                Slider(value: paddingBinding, in: 0...0.2,
+                       onEditingChanged: { editing in
+                    if editing { viewModel.beginMutation("Change Padding") }
+                    else { viewModel.endMutation() }
+                })
+                Button("Reset") {
+                    viewModel.mutate("Reset Padding") { $0.padding = 0.08 }
+                }.controlSize(.small)
             }
 
             // Corner radius
             HStack {
                 Text("Corner").font(.callout).frame(width: 80, alignment: .leading)
-                Slider(value: cornerBinding, in: 0...40)
-                Button("Reset") { viewModel.project.cornerRadius = 12 }.controlSize(.small)
+                Slider(value: cornerBinding, in: 0...40,
+                       onEditingChanged: { editing in
+                    if editing { viewModel.beginMutation("Change Corner Radius") }
+                    else { viewModel.endMutation() }
+                })
+                Button("Reset") {
+                    viewModel.mutate("Reset Corner Radius") { $0.cornerRadius = 12 }
+                }.controlSize(.small)
             }
 
             // Shadow
@@ -28,11 +40,19 @@ struct ShapeSection: View {
                 if viewModel.project.shadow.enabled {
                     HStack {
                         Text("Radius").font(.callout).frame(width: 80, alignment: .leading)
-                        Slider(value: shadowRadiusBinding, in: 0...64)
+                        Slider(value: shadowRadiusBinding, in: 0...64,
+                               onEditingChanged: { editing in
+                            if editing { viewModel.beginMutation("Change Shadow Radius") }
+                            else { viewModel.endMutation() }
+                        })
                     }
                     HStack {
                         Text("Opacity").font(.callout).frame(width: 80, alignment: .leading)
-                        Slider(value: shadowOpacityBinding, in: 0...1)
+                        Slider(value: shadowOpacityBinding, in: 0...1,
+                               onEditingChanged: { editing in
+                            if editing { viewModel.beginMutation("Change Shadow Opacity") }
+                            else { viewModel.endMutation() }
+                        })
                     }
                 }
             }
@@ -41,22 +61,22 @@ struct ShapeSection: View {
 
     private var paddingBinding: Binding<Double> {
         Binding(get: { viewModel.project.padding },
-                set: { viewModel.project.padding = $0 })
+                set: { newValue in viewModel.change { $0.padding = newValue } })
     }
     private var cornerBinding: Binding<Double> {
         Binding(get: { viewModel.project.cornerRadius },
-                set: { viewModel.project.cornerRadius = $0 })
+                set: { newValue in viewModel.change { $0.cornerRadius = newValue } })
     }
     private var shadowEnabledBinding: Binding<Bool> {
         Binding(get: { viewModel.project.shadow.enabled },
-                set: { viewModel.project.shadow.enabled = $0 })
+                set: { newValue in viewModel.mutate("Toggle Shadow") { $0.shadow.enabled = newValue } })
     }
     private var shadowRadiusBinding: Binding<Double> {
         Binding(get: { viewModel.project.shadow.radius },
-                set: { viewModel.project.shadow.radius = $0 })
+                set: { newValue in viewModel.change { $0.shadow.radius = newValue } })
     }
     private var shadowOpacityBinding: Binding<Double> {
         Binding(get: { viewModel.project.shadow.opacity },
-                set: { viewModel.project.shadow.opacity = $0 })
+                set: { newValue in viewModel.change { $0.shadow.opacity = newValue } })
     }
 }

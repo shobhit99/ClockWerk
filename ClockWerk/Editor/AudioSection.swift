@@ -12,6 +12,7 @@ struct AudioSection: View {
                 label: "Mic",
                 muted: micMutedBinding,
                 volume: micVolumeBinding,
+                mutationName: "Change Mic Volume",
                 enabled: viewModel.recording.micAudioURL != nil
             )
 
@@ -19,13 +20,14 @@ struct AudioSection: View {
                 label: "System",
                 muted: systemMutedBinding,
                 volume: systemVolumeBinding,
+                mutationName: "Change System Volume",
                 enabled: viewModel.recording.systemAudioURL != nil
             )
         }
     }
 
     @ViewBuilder
-    private func audioRow(label: String, muted: Binding<Bool>, volume: Binding<Double>, enabled: Bool) -> some View {
+    private func audioRow(label: String, muted: Binding<Bool>, volume: Binding<Double>, mutationName: String, enabled: Bool) -> some View {
         HStack {
             Button(action: { muted.wrappedValue.toggle() }) {
                 Image(systemName: muted.wrappedValue ? "speaker.slash.fill" : "speaker.wave.2.fill")
@@ -35,8 +37,12 @@ struct AudioSection: View {
             .disabled(!enabled)
 
             Text(label).font(.callout).frame(width: 60, alignment: .leading)
-            Slider(value: volume, in: 0...1.5)
-                .disabled(!enabled || muted.wrappedValue)
+            Slider(value: volume, in: 0...1.5,
+                   onEditingChanged: { editing in
+                if editing { viewModel.beginMutation(mutationName) }
+                else { viewModel.endMutation() }
+            })
+            .disabled(!enabled || muted.wrappedValue)
             Text(String(format: "%.0f%%", volume.wrappedValue * 100))
                 .font(.system(.caption, design: .monospaced))
                 .foregroundStyle(.secondary)
@@ -47,18 +53,18 @@ struct AudioSection: View {
 
     private var micMutedBinding: Binding<Bool> {
         Binding(get: { viewModel.project.audio.micMuted },
-                set: { viewModel.project.audio.micMuted = $0 })
+                set: { newValue in viewModel.mutate("Toggle Mic Mute") { $0.audio.micMuted = newValue } })
     }
     private var micVolumeBinding: Binding<Double> {
         Binding(get: { viewModel.project.audio.micVolume },
-                set: { viewModel.project.audio.micVolume = $0 })
+                set: { newValue in viewModel.change { $0.audio.micVolume = newValue } })
     }
     private var systemMutedBinding: Binding<Bool> {
         Binding(get: { viewModel.project.audio.systemMuted },
-                set: { viewModel.project.audio.systemMuted = $0 })
+                set: { newValue in viewModel.mutate("Toggle System Audio Mute") { $0.audio.systemMuted = newValue } })
     }
     private var systemVolumeBinding: Binding<Double> {
         Binding(get: { viewModel.project.audio.systemVolume },
-                set: { viewModel.project.audio.systemVolume = $0 })
+                set: { newValue in viewModel.change { $0.audio.systemVolume = newValue } })
     }
 }

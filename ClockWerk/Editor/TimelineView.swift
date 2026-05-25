@@ -5,6 +5,7 @@ import CoreMedia
 struct TimelineView: View {
     @ObservedObject var viewModel: EditorViewModel
     @ObservedObject var playback: PlaybackController
+    @State private var isDragging: Bool = false
 
     private enum HandleSide { case `in`, out }
 
@@ -64,20 +65,32 @@ struct TimelineView: View {
     private func handleDragGesture(side: HandleSide, width: CGFloat, duration: Double) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
+                if !isDragging {
+                    isDragging = true
+                    viewModel.beginMutation(side == .in ? "Trim Start" : "Trim End")
+                }
                 let frac = min(max(value.location.x / width, 0), 1)
                 let t = CMTime(seconds: frac * duration, preferredTimescale: 600)
-                var trim = viewModel.project.trim
-                switch side {
-                case .in:
-                    let newIn = min(t, CMTimeSubtract(trim.outTime, CMTime(seconds: 1, preferredTimescale: 600)))
-                    trim.inTime = max(.zero, newIn)
-                case .out:
-                    let maxOut = CMTime(seconds: duration, preferredTimescale: 600)
-                    let newOut = max(t, CMTimeAdd(trim.inTime, CMTime(seconds: 1, preferredTimescale: 600)))
-                    trim.outTime = min(maxOut, newOut)
+                viewModel.change { project in
+                    var trim = project.trim
+                    switch side {
+                    case .in:
+                        let newIn = min(t, CMTimeSubtract(trim.outTime, CMTime(seconds: 1, preferredTimescale: 600)))
+                        trim.inTime = max(.zero, newIn)
+                    case .out:
+                        let maxOut = CMTime(seconds: duration, preferredTimescale: 600)
+                        let newOut = max(t, CMTimeAdd(trim.inTime, CMTime(seconds: 1, preferredTimescale: 600)))
+                        trim.outTime = min(maxOut, newOut)
+                    }
+                    project.trim = trim
                 }
-                viewModel.project.trim = trim
-                playback.updateTrim(trim)
+                playback.updateTrim(viewModel.project.trim)
+            }
+            .onEnded { _ in
+                if isDragging {
+                    isDragging = false
+                    viewModel.endMutation()
+                }
             }
     }
 

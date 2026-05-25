@@ -11,6 +11,7 @@ extension CVBuffer: @unchecked Sendable {}
 struct EditorView: View {
     @ObservedObject var viewModel: EditorViewModel
     @ObservedObject var playback: PlaybackController
+    @Environment(\.undoManager) private var undoManager
     @State private var currentFrame: CVPixelBuffer?
     @State private var isFetchingFrame: Bool = false
     @State private var lastFetchedTime: CMTime = .invalid
@@ -66,6 +67,12 @@ struct EditorView: View {
             ExportSheet(viewModel: viewModel)
         }
         .frame(minWidth: 980, minHeight: 600)
+        .onAppear {
+            viewModel.attachUndoManager(undoManager)
+        }
+        .onChange(of: undoManager) { _, newValue in
+            viewModel.attachUndoManager(newValue)
+        }
         .onChange(of: playback.currentTime) { _, newTime in
             Task { await fetchFrameIfIdle(at: newTime) }
         }

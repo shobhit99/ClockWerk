@@ -34,7 +34,11 @@ struct BackgroundSection: View {
 
             HStack {
                 Text("Blur").font(.callout).frame(width: 60, alignment: .leading)
-                Slider(value: blurBinding, in: 0...1)
+                Slider(value: blurBinding, in: 0...1,
+                       onEditingChanged: { editing in
+                    if editing { viewModel.beginMutation("Change Background Blur") }
+                    else { viewModel.endMutation() }
+                })
             }
         }
         .onAppear { selectedTab = tabForCurrentStyle() }
@@ -55,7 +59,7 @@ struct BackgroundSection: View {
                             .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
                     )
                     .onTapGesture {
-                        viewModel.project.background = .wallpaper(id: wp.id)
+                        viewModel.mutate("Set Wallpaper") { $0.background = .wallpaper(id: wp.id) }
                     }
             }
         }
@@ -83,7 +87,7 @@ struct BackgroundSection: View {
                         .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
                 )
                 .onTapGesture {
-                    viewModel.project.background = .gradient(id: g.id)
+                    viewModel.mutate("Set Gradient") { $0.background = .gradient(id: g.id) }
                 }
             }
         }
@@ -120,12 +124,12 @@ struct BackgroundSection: View {
             },
             set: { newColor in
                 let nsColor = NSColor(newColor).usingColorSpace(.sRGB) ?? .black
-                viewModel.project.background = .color(
+                viewModel.mutate("Set Background Color") { $0.background = .color(
                     r: Double(nsColor.redComponent),
                     g: Double(nsColor.greenComponent),
                     b: Double(nsColor.blueComponent),
                     a: Double(nsColor.alphaComponent)
-                )
+                ) }
             }
         )
     }
@@ -145,7 +149,7 @@ struct BackgroundSection: View {
                 panel.allowedContentTypes = [.image]
                 if panel.runModal() == .OK, let url = panel.url {
                     if let bookmark = try? url.bookmarkData(options: [.withSecurityScope]) {
-                        viewModel.project.background = .image(bookmarkData: bookmark)
+                        viewModel.mutate("Set Background Image") { $0.background = .image(bookmarkData: bookmark) }
                     }
                 }
             }
@@ -164,6 +168,6 @@ struct BackgroundSection: View {
 
     private var blurBinding: Binding<Double> {
         Binding(get: { viewModel.project.backgroundBlur },
-                set: { viewModel.project.backgroundBlur = $0 })
+                set: { newValue in viewModel.change { $0.backgroundBlur = newValue } })
     }
 }
