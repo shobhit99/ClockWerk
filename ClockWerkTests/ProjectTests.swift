@@ -192,7 +192,10 @@ extension ProjectTests {
             easeInDuration: CMTime(seconds: 0.3, preferredTimescale: 600),
             easeOutDuration: CMTime(seconds: 0.5, preferredTimescale: 600),
             zoomLevel: 2.5,
-            focusPoint: CGPoint(x: 0.4, y: 0.6),
+            focusKeyframes: [FocusKeyframe(
+                time: CMTime(seconds: 0.5, preferredTimescale: 600),
+                point: CGPoint(x: 0.4, y: 0.6)
+            )],
             source: .manual
         )
         project.zoomBlocks = [block]

@@ -10,7 +10,6 @@ enum ZoomDetector {
         var easeIn: Double
         var easeOut: Double
         var dedupWindow: Double
-        var dedupPixelRadius: Double
         var minBlockDuration: Double
         var defaultZoomLevel: Double
 
@@ -19,8 +18,7 @@ enum ZoomDetector {
             postHold: 2.0,
             easeIn: 0.4,
             easeOut: 0.6,
-            dedupWindow: 1.5,
-            dedupPixelRadius: 80,
+            dedupWindow: 2.5,
             minBlockDuration: 0.5,
             defaultZoomLevel: 2.0
         )
@@ -57,15 +55,14 @@ enum ZoomDetector {
                 x: click.x / max(videoSize.width, 1),
                 y: click.y / max(videoSize.height, 1)
             )
+            let clickTime = CMTime(seconds: click.time, preferredTimescale: timescale)
 
             if let prev = output.last {
                 let timeSincePrev = click.time - CMTimeGetSeconds(prev.endTime)
-                let pixelDist = hypot(
-                    (clickFocus.x - prev.focusPoint.x) * videoSize.width,
-                    (clickFocus.y - prev.focusPoint.y) * videoSize.height
-                )
-                if timeSincePrev < options.dedupWindow && pixelDist < options.dedupPixelRadius {
+                if timeSincePrev < options.dedupWindow {
+                    // Append a keyframe to the current block and extend endTime
                     var extended = prev
+                    extended.focusKeyframes.append(FocusKeyframe(time: clickTime, point: clickFocus))
                     let newEnd = min(click.time + options.postHold, durationSec)
                     extended.endTime = CMTime(seconds: newEnd, preferredTimescale: timescale)
                     output[output.count - 1] = extended
@@ -82,7 +79,7 @@ enum ZoomDetector {
                 easeInDuration: CMTime(seconds: options.easeIn, preferredTimescale: timescale),
                 easeOutDuration: CMTime(seconds: options.easeOut, preferredTimescale: timescale),
                 zoomLevel: options.defaultZoomLevel,
-                focusPoint: clickFocus,
+                focusKeyframes: [FocusKeyframe(time: clickTime, point: clickFocus)],
                 source: .auto
             )
             output.append(block)

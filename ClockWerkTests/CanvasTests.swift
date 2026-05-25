@@ -75,7 +75,10 @@ extension CanvasTests {
             easeInDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
             easeOutDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
             zoomLevel: 3.0,
-            focusPoint: CGPoint(x: 0.25, y: 0.75),
+            focusKeyframes: [FocusKeyframe(
+                time: CMTime(seconds: 0.0, preferredTimescale: 600),
+                point: CGPoint(x: 0.25, y: 0.75)
+            )],
             source: .auto
         )
         project.zoomBlocks = [block]

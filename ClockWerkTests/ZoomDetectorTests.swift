@@ -21,8 +21,9 @@ final class ZoomDetectorTests: XCTestCase {
         let b = blocks[0]
         XCTAssertEqual(CMTimeGetSeconds(b.startTime), 1.8, accuracy: 0.01)
         XCTAssertEqual(CMTimeGetSeconds(b.endTime), 4.0, accuracy: 0.01)
-        XCTAssertEqual(b.focusPoint.x, 0.5, accuracy: 0.001)
-        XCTAssertEqual(b.focusPoint.y, 0.5, accuracy: 0.001)
+        XCTAssertEqual(b.focusKeyframes.count, 1)
+        XCTAssertEqual(b.focusKeyframes[0].point.x, 0.5, accuracy: 0.001)
+        XCTAssertEqual(b.focusKeyframes[0].point.y, 0.5, accuracy: 0.001)
         XCTAssertEqual(b.source, .auto)
     }
 
@@ -33,14 +34,17 @@ final class ZoomDetectorTests: XCTestCase {
 
         XCTAssertEqual(blocks.count, 1)
         XCTAssertEqual(CMTimeGetSeconds(blocks[0].endTime), 5.0, accuracy: 0.01)
+        XCTAssertEqual(blocks[0].focusKeyframes.count, 2)
     }
 
-    func test_twoClicks_farApartInSpace_produceTwoBlocks() {
+    func test_twoClicksFarApartInSpace_butCloseInTime_areMergedAsKeyframes() {
+        // Previously produced two blocks due to pixel-radius check; now merges as keyframes.
         let e1 = CursorEvent.click(button: .left, x: 100, y: 100, t: 2.0, phase: .down)
         let e2 = CursorEvent.click(button: .left, x: 1800, y: 1000, t: 3.0, phase: .down)
         let blocks = ZoomDetector.detect(events: [e1, e2], recordingDuration: duration, videoSize: videoSize)
 
-        XCTAssertEqual(blocks.count, 2)
+        XCTAssertEqual(blocks.count, 1)
+        XCTAssertEqual(blocks[0].focusKeyframes.count, 2)
     }
 
     func test_twoClicks_farApartInTime_produceTwoBlocks() {
@@ -49,6 +53,8 @@ final class ZoomDetectorTests: XCTestCase {
         let blocks = ZoomDetector.detect(events: [e1, e2], recordingDuration: duration, videoSize: videoSize)
 
         XCTAssertEqual(blocks.count, 2)
+        XCTAssertEqual(blocks[0].focusKeyframes.count, 1)
+        XCTAssertEqual(blocks[1].focusKeyframes.count, 1)
     }
 
     func test_clickNearEnd_blockClampedToRecordingDuration() {
@@ -81,5 +87,19 @@ final class ZoomDetectorTests: XCTestCase {
         ]
         let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize)
         XCTAssertTrue(blocks.allSatisfy { $0.source == .auto })
+    }
+
+    func test_burstOfClicksAcrossScreen_producesOneBlockWithManyKeyframes() {
+        // 4 clicks at 0.5s intervals across 4 screen corners — all within dedupWindow of each other
+        let events: [CursorEvent] = [
+            .click(button: .left, x: 100,  y: 100,  t: 1.0, phase: .down), // top-left
+            .click(button: .left, x: 1820, y: 100,  t: 1.5, phase: .down), // top-right
+            .click(button: .left, x: 1820, y: 980,  t: 2.0, phase: .down), // bottom-right
+            .click(button: .left, x: 100,  y: 980,  t: 2.5, phase: .down), // bottom-left
+        ]
+        let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize)
+
+        XCTAssertEqual(blocks.count, 1)
+        XCTAssertEqual(blocks[0].focusKeyframes.count, 4)
     }
 }

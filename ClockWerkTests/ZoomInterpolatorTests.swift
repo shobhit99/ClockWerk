@@ -5,20 +5,25 @@ import CoreGraphics
 
 final class ZoomInterpolatorTests: XCTestCase {
 
+    /// Convenience helper: build a ZoomBlock with a single focus keyframe.
+    /// Keyframe time is placed at startTime + easeIn so it falls in the hold phase,
+    /// preserving the same test semantics as before the multi-keyframe refactor.
     private func block(
         start: Double, end: Double,
         easeIn: Double = 0.4, easeOut: Double = 0.6,
         zoomLevel: Double = 2.0,
         focus: CGPoint = CGPoint(x: 0.3, y: 0.7)
     ) -> ZoomBlock {
-        ZoomBlock(
+        let startTime = CMTime(seconds: start, preferredTimescale: 600)
+        let kfTime = CMTime(seconds: start + easeIn, preferredTimescale: 600)
+        return ZoomBlock(
             id: UUID(),
-            startTime: CMTime(seconds: start, preferredTimescale: 600),
+            startTime: startTime,
             endTime: CMTime(seconds: end, preferredTimescale: 600),
             easeInDuration: CMTime(seconds: easeIn, preferredTimescale: 600),
             easeOutDuration: CMTime(seconds: easeOut, preferredTimescale: 600),
             zoomLevel: zoomLevel,
-            focusPoint: focus,
+            focusKeyframes: [FocusKeyframe(time: kfTime, point: focus)],
             source: .auto
         )
     }
@@ -83,5 +88,30 @@ final class ZoomInterpolatorTests: XCTestCase {
         let state = ZoomInterpolator.state(at: time(8.0), blocks: [earlier, later])
         XCTAssertEqual(state.zoom, 3.0, accuracy: 0.0001)
         XCTAssertEqual(state.focusPoint.x, 0.9, accuracy: 0.0001)
+    }
+
+    func test_multiKeyframeBlock_focusPansBetweenKeyframes() {
+        let kf1 = FocusKeyframe(time: CMTime(seconds: 1.0, preferredTimescale: 600), point: CGPoint(x: 0.1, y: 0.1))
+        let kf2 = FocusKeyframe(time: CMTime(seconds: 2.0, preferredTimescale: 600), point: CGPoint(x: 0.9, y: 0.9))
+        let block = ZoomBlock(
+            id: UUID(),
+            startTime: CMTime(seconds: 0.5, preferredTimescale: 600),
+            endTime: CMTime(seconds: 2.5, preferredTimescale: 600),
+            easeInDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
+            easeOutDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
+            zoomLevel: 2.0,
+            focusKeyframes: [kf1, kf2],
+            source: .auto
+        )
+        // At kf1 time, focus should be at kf1.point (hold phase, panFocus returns first keyframe)
+        let s1 = ZoomInterpolator.state(at: kf1.time, blocks: [block])
+        XCTAssertEqual(s1.focusPoint.x, 0.1, accuracy: 0.05)
+        // At kf2 time, focus should be at kf2.point (hold phase, panFocus returns last keyframe)
+        let s2 = ZoomInterpolator.state(at: kf2.time, blocks: [block])
+        XCTAssertEqual(s2.focusPoint.x, 0.9, accuracy: 0.05)
+        // Halfway between kf1 and kf2, focus should be ~halfway (cubic ease — close to 0.5)
+        let sMid = ZoomInterpolator.state(at: CMTime(seconds: 1.5, preferredTimescale: 600), blocks: [block])
+        XCTAssertGreaterThan(sMid.focusPoint.x, 0.3)
+        XCTAssertLessThan(sMid.focusPoint.x, 0.7)
     }
 }
