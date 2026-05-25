@@ -60,11 +60,12 @@ final class AppCoordinator: ObservableObject {
             let videoHeight: Int
             switch target {
             case .display(let d):
-                videoWidth = d.width * 2
-                videoHeight = d.height * 2
+                videoWidth = d.width
+                videoHeight = d.height
             case .window(let w):
-                videoWidth = max(Int(w.frame.width) * 2, 64)
-                videoHeight = max(Int(w.frame.height) * 2, 64)
+                let scale = NSScreen.main?.backingScaleFactor ?? 2
+                videoWidth = max(Int(w.frame.width * scale), 64)
+                videoHeight = max(Int(w.frame.height * scale), 64)
             }
             switch config.source {
             case .display(let id, let name):

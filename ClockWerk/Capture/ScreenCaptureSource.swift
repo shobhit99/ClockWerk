@@ -50,11 +50,14 @@ actor ScreenCaptureSource: NSObject, CaptureSource {
         let config = SCStreamConfiguration()
         switch target {
         case .display(let d):
-            config.width = d.width * 2
-            config.height = d.height * 2
+            // SCDisplay.width / .height are already in pixels.
+            config.width = d.width
+            config.height = d.height
         case .window(let w):
-            config.width = max(Int(w.frame.width) * 2, 64)
-            config.height = max(Int(w.frame.height) * 2, 64)
+            // SCWindow.frame is in points; multiply by backing scale for pixels.
+            let scale = NSScreen.main?.backingScaleFactor ?? 2
+            config.width = max(Int(w.frame.width * scale), 64)
+            config.height = max(Int(w.frame.height * scale), 64)
         }
         config.minimumFrameInterval = CMTime(value: 1, timescale: 60)
         config.queueDepth = 8
