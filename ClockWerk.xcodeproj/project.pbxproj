@@ -14,6 +14,7 @@
 		25B55657D851C2BFAE42C4FA /* Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D2B3BD91A6D82820F02CDD6 /* Metadata.swift */; };
 		2D7FC9907C2979015CAE85E4 /* FakeMovieWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA8507017304ABAB99231B6 /* FakeMovieWriter.swift */; };
 		594273846C548939A3FBD752 /* CaptureSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09FB92501DE187D7AD68FFB9 /* CaptureSource.swift */; };
+		70411B05D883B8A63691186E /* CursorCaptureSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55E083EE1E8F70CE70F2122 /* CursorCaptureSource.swift */; };
 		81988E10B574C4BC1F0F3113 /* BundleWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3265B5FC80ADCAF6AA240188 /* BundleWriter.swift */; };
 		8ADD3A090A46812FF3E96C96 /* Clock.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD45C29A95FE8777D4EC2BE5 /* Clock.swift */; };
 		8C56899A94955DE4736DB4E0 /* CursorEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C934178F2986E820E38F742 /* CursorEvent.swift */; };
@@ -75,6 +76,7 @@
 		D228D42FFAAA09E3D2EDFB86 /* RecordingSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSession.swift; sourceTree = "<group>"; };
 		DA891E2C1B227117A15AE6B0 /* ClockWerkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ClockWerkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3743425FF0DC81CB36DD796 /* CaptureError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureError.swift; sourceTree = "<group>"; };
+		E55E083EE1E8F70CE70F2122 /* CursorCaptureSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorCaptureSource.swift; sourceTree = "<group>"; };
 		EBA6C589B2D94FF331A31B63 /* FakeMouseEventTap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeMouseEventTap.swift; sourceTree = "<group>"; };
 		F45CAC09ECEE5449BC2A9E60 /* BundleLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundleLayout.swift; sourceTree = "<group>"; };
 		F800C77FDFCBF0F410B2916F /* CursorEventTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorEventTests.swift; sourceTree = "<group>"; };
@@ -170,6 +172,7 @@
 			children = (
 				E3743425FF0DC81CB36DD796 /* CaptureError.swift */,
 				09FB92501DE187D7AD68FFB9 /* CaptureSource.swift */,
+				E55E083EE1E8F70CE70F2122 /* CursorCaptureSource.swift */,
 				2C934178F2986E820E38F742 /* CursorEvent.swift */,
 				A489595242AD1D109077FF03 /* RecordingConfig.swift */,
 				D228D42FFAAA09E3D2EDFB86 /* RecordingSession.swift */,
@@ -345,6 +348,7 @@
 				594273846C548939A3FBD752 /* CaptureSource.swift in Sources */,
 				8ADD3A090A46812FF3E96C96 /* Clock.swift in Sources */,
 				BAB84D8815869CC09868C611 /* ClockWerkApp.swift in Sources */,
+				70411B05D883B8A63691186E /* CursorCaptureSource.swift in Sources */,
 				8C56899A94955DE4736DB4E0 /* CursorEvent.swift in Sources */,
 				25B55657D851C2BFAE42C4FA /* Metadata.swift in Sources */,
 				FF9CC0FD9D91C5E5C25398DC /* MouseEventTap.swift in Sources */,
