@@ -24,6 +24,7 @@
 		60538EA203C0132E3453ECC1 /* EndToEndRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1907B5C9294439F3BD55A997 /* EndToEndRecordingTests.swift */; };
 		70411B05D883B8A63691186E /* CursorCaptureSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55E083EE1E8F70CE70F2122 /* CursorCaptureSource.swift */; };
 		81988E10B574C4BC1F0F3113 /* BundleWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3265B5FC80ADCAF6AA240188 /* BundleWriter.swift */; };
+		838D806BFD6140B9EAD1C4E8 /* AVSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA8B5875076F8A1E9CB065F7 /* AVSyncTests.swift */; };
 		83B8B2CEF8634AC0D9C9FE46 /* MicCaptureSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 718BBB19C9A4259516C97853 /* MicCaptureSource.swift */; };
 		8ADD3A090A46812FF3E96C96 /* Clock.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD45C29A95FE8777D4EC2BE5 /* Clock.swift */; };
 		8C56899A94955DE4736DB4E0 /* CursorEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C934178F2986E820E38F742 /* CursorEvent.swift */; };
@@ -98,6 +99,7 @@
 		A489595242AD1D109077FF03 /* RecordingConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingConfig.swift; sourceTree = "<group>"; };
 		B7DD9742A3AF9E995605D117 /* ClockWerkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockWerkApp.swift; sourceTree = "<group>"; };
 		C896213F87A38F4A359D445C /* ScreenCaptureSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureSource.swift; sourceTree = "<group>"; };
+		CA8B5875076F8A1E9CB065F7 /* AVSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AVSyncTests.swift; sourceTree = "<group>"; };
 		CD45C29A95FE8777D4EC2BE5 /* Clock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clock.swift; sourceTree = "<group>"; };
 		D228D42FFAAA09E3D2EDFB86 /* RecordingSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSession.swift; sourceTree = "<group>"; };
 		DA891E2C1B227117A15AE6B0 /* ClockWerkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ClockWerkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -204,6 +206,7 @@
 			isa = PBXGroup;
 			children = (
 				80A064E80A0105C754AACC3C /* .gitkeep */,
+				CA8B5875076F8A1E9CB065F7 /* AVSyncTests.swift */,
 				1907B5C9294439F3BD55A997 /* EndToEndRecordingTests.swift */,
 			);
 			path = ClockWerkIntegrationTests;
@@ -377,6 +380,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				838D806BFD6140B9EAD1C4E8 /* AVSyncTests.swift in Sources */,
 				60538EA203C0132E3453ECC1 /* EndToEndRecordingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
