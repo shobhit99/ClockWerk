@@ -10,6 +10,7 @@ extension CVBuffer: @unchecked Sendable {}
 @MainActor
 struct EditorView: View {
     @ObservedObject var viewModel: EditorViewModel
+    @ObservedObject var playback: PlaybackController
     @State private var currentFrame: CVPixelBuffer?
 
     var body: some View {
@@ -60,9 +61,9 @@ struct EditorView: View {
             .background(Color(NSColor.windowBackgroundColor))
         }
         .frame(minWidth: 980, minHeight: 600)
-        .task(id: viewModel.playback.currentTime) {
+        .task(id: playback.currentTime) {
             do {
-                currentFrame = try await viewModel.frameSource.frame(at: viewModel.playback.currentTime)
+                currentFrame = try await viewModel.frameSource.frame(at: playback.currentTime)
             } catch { }
         }
     }

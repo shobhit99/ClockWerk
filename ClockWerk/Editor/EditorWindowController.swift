@@ -28,7 +28,7 @@ final class EditorWindowController {
             w.title = viewModel.recording.bundleURL.deletingPathExtension().lastPathComponent
             w.center()
             w.isReleasedWhenClosed = false
-            let view = EditorView(viewModel: viewModel)
+            let view = EditorView(viewModel: viewModel, playback: viewModel.playback)
             w.contentView = NSHostingView(rootView: view)
             let delegate = WindowDelegate { [weak self] in
                 self?.viewModel.saveImmediately()
