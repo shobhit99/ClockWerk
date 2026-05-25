@@ -6,10 +6,7 @@ struct ClockWerkApp: App {
 
     var body: some Scene {
         WindowGroup("ClockWerk") {
-            Text("ClockWerk — Phase 1 scaffold")
-                .frame(minWidth: 480, minHeight: 320)
-                .padding()
+            ContentView()
         }
-        .windowResizability(.contentSize)
     }
 }
