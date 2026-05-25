@@ -1,0 +1,521 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0CE316760B0DB272CCF59E16 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9DC80F60BFB07F8B18C21F9F /* Assets.xcassets */; };
+		BAB84D8815869CC09868C611 /* ClockWerkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7DD9742A3AF9E995605D117 /* ClockWerkApp.swift */; };
+		E5F1C8BB1A4093766006731B /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C7BA6EC42DF5C3E25D3F1D0 /* AppDelegate.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2948B7D2561C31BF58CA333F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2C7A9601D16771FB12CDCC67 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3268E818D98C27D7D186AA07;
+			remoteInfo = ClockWerk;
+		};
+		796F838BA423693EE594EC20 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2C7A9601D16771FB12CDCC67 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3268E818D98C27D7D186AA07;
+			remoteInfo = ClockWerk;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		018018237CA8D03A041E4A96 /* ClockWerk.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClockWerk.entitlements; sourceTree = "<group>"; };
+		2C7BA6EC42DF5C3E25D3F1D0 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		4716D44813B8F455C3DDA2EA /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		476C1DF8B1770DA8331EB285 /* ClockWerk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClockWerk.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		80A064E80A0105C754AACC3C /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		93190DDE014167BEADC88F17 /* ClockWerkIntegrationTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ClockWerkIntegrationTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		98F70C1C62FE2921BC9B131A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9DC80F60BFB07F8B18C21F9F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B7DD9742A3AF9E995605D117 /* ClockWerkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockWerkApp.swift; sourceTree = "<group>"; };
+		DA891E2C1B227117A15AE6B0 /* ClockWerkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ClockWerkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		474A5EE7AF097FB1FEA77D79 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				476C1DF8B1770DA8331EB285 /* ClockWerk.app */,
+				93190DDE014167BEADC88F17 /* ClockWerkIntegrationTests.xctest */,
+				DA891E2C1B227117A15AE6B0 /* ClockWerkTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		88CDAB4129063B5EB2149ECF /* App */ = {
+			isa = PBXGroup;
+			children = (
+				2C7BA6EC42DF5C3E25D3F1D0 /* AppDelegate.swift */,
+				9DC80F60BFB07F8B18C21F9F /* Assets.xcassets */,
+				018018237CA8D03A041E4A96 /* ClockWerk.entitlements */,
+				B7DD9742A3AF9E995605D117 /* ClockWerkApp.swift */,
+				98F70C1C62FE2921BC9B131A /* Info.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		AEA666F896016166C5ADA74F /* ClockWerkTests */ = {
+			isa = PBXGroup;
+			children = (
+				4716D44813B8F455C3DDA2EA /* .gitkeep */,
+			);
+			path = ClockWerkTests;
+			sourceTree = "<group>";
+		};
+		B7B81D2A15B9932B6C12F0E3 /* ClockWerkIntegrationTests */ = {
+			isa = PBXGroup;
+			children = (
+				80A064E80A0105C754AACC3C /* .gitkeep */,
+			);
+			path = ClockWerkIntegrationTests;
+			sourceTree = "<group>";
+		};
+		BE7343DD91C0395FAF34A8B1 /* ClockWerk */ = {
+			isa = PBXGroup;
+			children = (
+				88CDAB4129063B5EB2149ECF /* App */,
+			);
+			path = ClockWerk;
+			sourceTree = "<group>";
+		};
+		F4C37C096B7037F2CD861B64 = {
+			isa = PBXGroup;
+			children = (
+				BE7343DD91C0395FAF34A8B1 /* ClockWerk */,
+				B7B81D2A15B9932B6C12F0E3 /* ClockWerkIntegrationTests */,
+				AEA666F896016166C5ADA74F /* ClockWerkTests */,
+				474A5EE7AF097FB1FEA77D79 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3268E818D98C27D7D186AA07 /* ClockWerk */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C8412AD4477EC22408B3DE14 /* Build configuration list for PBXNativeTarget "ClockWerk" */;
+			buildPhases = (
+				E92B0E793DAA7587B7F6EA9C /* Sources */,
+				1D011382D752DAA108A783E1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ClockWerk;
+			packageProductDependencies = (
+			);
+			productName = ClockWerk;
+			productReference = 476C1DF8B1770DA8331EB285 /* ClockWerk.app */;
+			productType = "com.apple.product-type.application";
+		};
+		512279867AEFC15F8EB9E9EB /* ClockWerkTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5BD1831EDD898C3C66C561EE /* Build configuration list for PBXNativeTarget "ClockWerkTests" */;
+			buildPhases = (
+				A9B25DFD29C6F33A4F023E7E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A89878055F1A46054C686CF5 /* PBXTargetDependency */,
+			);
+			name = ClockWerkTests;
+			packageProductDependencies = (
+			);
+			productName = ClockWerkTests;
+			productReference = DA891E2C1B227117A15AE6B0 /* ClockWerkTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		D73ABD4B44C99955D26C1D6B /* ClockWerkIntegrationTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DA6230417F18FFA7B815076A /* Build configuration list for PBXNativeTarget "ClockWerkIntegrationTests" */;
+			buildPhases = (
+				8CF4D925410CED760D30F2E7 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8871BB0555E88C92929DE61E /* PBXTargetDependency */,
+			);
+			name = ClockWerkIntegrationTests;
+			packageProductDependencies = (
+			);
+			productName = ClockWerkIntegrationTests;
+			productReference = 93190DDE014167BEADC88F17 /* ClockWerkIntegrationTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2C7A9601D16771FB12CDCC67 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					3268E818D98C27D7D186AA07 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					512279867AEFC15F8EB9E9EB = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					D73ABD4B44C99955D26C1D6B = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = BB7C21F7A4D516C77299D8BE /* Build configuration list for PBXProject "ClockWerk" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F4C37C096B7037F2CD861B64;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 474A5EE7AF097FB1FEA77D79 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3268E818D98C27D7D186AA07 /* ClockWerk */,
+				D73ABD4B44C99955D26C1D6B /* ClockWerkIntegrationTests */,
+				512279867AEFC15F8EB9E9EB /* ClockWerkTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1D011382D752DAA108A783E1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0CE316760B0DB272CCF59E16 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8CF4D925410CED760D30F2E7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A9B25DFD29C6F33A4F023E7E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E92B0E793DAA7587B7F6EA9C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E5F1C8BB1A4093766006731B /* AppDelegate.swift in Sources */,
+				BAB84D8815869CC09868C611 /* ClockWerkApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8871BB0555E88C92929DE61E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3268E818D98C27D7D186AA07 /* ClockWerk */;
+			targetProxy = 2948B7D2561C31BF58CA333F /* PBXContainerItemProxy */;
+		};
+		A89878055F1A46054C686CF5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3268E818D98C27D7D186AA07 /* ClockWerk */;
+			targetProxy = 796F838BA423693EE594EC20 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1DA1E62ECEC5F849EA7DC0B0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shobhit.clockwerk.ClockWerkIntegrationTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ClockWerk.app/Contents/MacOS/ClockWerk";
+			};
+			name = Debug;
+		};
+		26CB3729FD8CECF2475EA70E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shobhit.clockwerk.ClockWerkTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ClockWerk.app/Contents/MacOS/ClockWerk";
+			};
+			name = Release;
+		};
+		66DC872C5F6DDB8BF2824029 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shobhit.clockwerk.ClockWerkTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ClockWerk.app/Contents/MacOS/ClockWerk";
+			};
+			name = Debug;
+		};
+		923A97CDB2C5613A75AF5676 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = ClockWerk/App/ClockWerk.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ClockWerk/App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shobhit.clockwerk;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		A838897DA607A978704C2A74 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shobhit.clockwerk.ClockWerkIntegrationTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ClockWerk.app/Contents/MacOS/ClockWerk";
+			};
+			name = Release;
+		};
+		C1FC75CB0B07CF065FB867EC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.2;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6;
+			};
+			name = Release;
+		};
+		C41D873E171BA37168D1A502 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = ClockWerk/App/ClockWerk.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ClockWerk/App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shobhit.clockwerk;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		D6B641925330C20AF12D66C4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5BD1831EDD898C3C66C561EE /* Build configuration list for PBXNativeTarget "ClockWerkTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				66DC872C5F6DDB8BF2824029 /* Debug */,
+				26CB3729FD8CECF2475EA70E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BB7C21F7A4D516C77299D8BE /* Build configuration list for PBXProject "ClockWerk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D6B641925330C20AF12D66C4 /* Debug */,
+				C1FC75CB0B07CF065FB867EC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C8412AD4477EC22408B3DE14 /* Build configuration list for PBXNativeTarget "ClockWerk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C41D873E171BA37168D1A502 /* Debug */,
+				923A97CDB2C5613A75AF5676 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DA6230417F18FFA7B815076A /* Build configuration list for PBXNativeTarget "ClockWerkIntegrationTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1DA1E62ECEC5F849EA7DC0B0 /* Debug */,
+				A838897DA607A978704C2A74 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2C7A9601D16771FB12CDCC67 /* Project object */;
+}

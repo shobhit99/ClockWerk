@@ -8,7 +8,7 @@ options:
 
 settings:
   base:
-    SWIFT_VERSION: "5.10"
+    SWIFT_VERSION: "6"
     SWIFT_STRICT_CONCURRENCY: complete
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
@@ -38,13 +38,11 @@ targets:
         NSPrincipalClass: NSApplication
         NSCameraUsageDescription: "ClockWerk uses the camera for webcam overlays in recordings."
         NSMicrophoneUsageDescription: "ClockWerk records audio from the microphone you choose."
-        NSAppleEventsUsageDescription: "ClockWerk does not use Apple Events but the entitlement is required for some macOS integrations."
     entitlements:
       path: ClockWerk/App/ClockWerk.entitlements
       properties:
         com.apple.security.device.audio-input: true
         com.apple.security.device.camera: true
-        com.apple.security.automation.apple-events: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.shobhit.clockwerk

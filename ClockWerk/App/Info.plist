@@ -22,8 +22,6 @@
 	<string>1</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.2</string>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>ClockWerk does not use Apple Events but the entitlement is required for some macOS integrations.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>ClockWerk uses the camera for webcam overlays in recordings.</string>
 	<key>NSHumanReadableCopyright</key>
