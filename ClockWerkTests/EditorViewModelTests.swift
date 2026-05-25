@@ -66,3 +66,48 @@ final class EditorViewModelTests: XCTestCase {
         XCTAssertEqual(decoded.padding, 0.15, accuracy: 0.0001, "only the latest value should be persisted")
     }
 }
+
+extension EditorViewModelTests {
+
+    func test_mutate_recordsUndo_andProjectChange() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        let undoManager = UndoManager()
+        vm.attachUndoManager(undoManager)
+
+        let originalPadding = vm.project.padding
+        vm.mutate("Change Padding") { project in
+            project.padding = 0.15
+        }
+        XCTAssertEqual(vm.project.padding, 0.15, accuracy: 0.0001)
+        XCTAssertTrue(undoManager.canUndo)
+
+        undoManager.undo()
+        XCTAssertEqual(vm.project.padding, originalPadding, accuracy: 0.0001)
+        XCTAssertTrue(undoManager.canRedo)
+
+        undoManager.redo()
+        XCTAssertEqual(vm.project.padding, 0.15, accuracy: 0.0001)
+    }
+
+    func test_groupedMutation_createsSingleUndoEntry() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        let undoManager = UndoManager()
+        vm.attachUndoManager(undoManager)
+
+        let originalPadding = vm.project.padding
+        vm.beginMutation("Drag Padding")
+        vm.change { $0.padding = 0.10 }
+        vm.change { $0.padding = 0.12 }
+        vm.change { $0.padding = 0.15 }
+        vm.endMutation()
+
+        XCTAssertEqual(vm.project.padding, 0.15, accuracy: 0.0001)
+        undoManager.undo()
+        XCTAssertEqual(vm.project.padding, originalPadding, accuracy: 0.0001)
+        XCTAssertFalse(undoManager.canUndo, "should be only one undo entry total")
+    }
+}

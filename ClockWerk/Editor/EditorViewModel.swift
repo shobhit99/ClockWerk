@@ -12,6 +12,47 @@ final class EditorViewModel: ObservableObject {
         didSet { scheduleSave() }
     }
 
+    // MARK: - Undo / Redo
+
+    private(set) var undoManager: UndoManager?
+
+    private var pendingMutationSnapshot: (name: String, project: Project)?
+
+    func attachUndoManager(_ manager: UndoManager?) {
+        self.undoManager = manager
+    }
+
+    /// Atomic mutation: snapshots current state, applies the change, records undo.
+    func mutate(_ actionName: String, _ change: (inout Project) -> Void) {
+        let snapshot = project
+        change(&project)
+        undoManager?.registerUndo(withTarget: self) { [self] vm in
+            vm.mutate(actionName) { $0 = snapshot }
+        }
+        undoManager?.setActionName(actionName)
+    }
+
+    /// Begin a grouped mutation (typically for slider drags or timeline-handle drags).
+    /// Snapshots current state. Subsequent `change` calls modify project without recording undo.
+    /// `endMutation` records a single undo entry restoring to the snapshot.
+    func beginMutation(_ actionName: String) {
+        pendingMutationSnapshot = (actionName, project)
+    }
+
+    /// Modify project during a grouped mutation. No-op if no mutation is in progress.
+    func change(_ block: (inout Project) -> Void) {
+        block(&project)
+    }
+
+    func endMutation() {
+        guard let pending = pendingMutationSnapshot else { return }
+        pendingMutationSnapshot = nil
+        undoManager?.registerUndo(withTarget: self) { [self] vm in
+            vm.mutate(pending.name) { $0 = pending.project }
+        }
+        undoManager?.setActionName(pending.name)
+    }
+
     let playback: PlaybackController
     let compositor: Compositor
     let resources: RenderResources
