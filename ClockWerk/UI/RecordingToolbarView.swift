@@ -180,6 +180,7 @@ struct RecordingToolbarView: View {
             )
         }
         .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
         .fixedSize()
     }
 
@@ -205,6 +206,7 @@ struct RecordingToolbarView: View {
             )
         }
         .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
         .fixedSize()
     }
 
@@ -236,6 +238,7 @@ struct RecordingToolbarView: View {
             toolbarMenuLabel(icon: icon, label: selectedName, isSelected: false)
         }
         .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
         .fixedSize()
     }
 
@@ -282,6 +285,7 @@ struct RecordingToolbarView: View {
             toolbarMenuLabel(icon: icon, label: label, isSelected: false, showsCaret: true)
         }
         .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
         .fixedSize()
     }
 
@@ -313,6 +317,7 @@ struct RecordingToolbarView: View {
             toolbarMenuLabel(icon: "gearshape", label: "", isSelected: false, showsCaret: true)
         }
         .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
         .fixedSize()
     }
 
