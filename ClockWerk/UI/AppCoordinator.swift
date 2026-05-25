@@ -56,6 +56,16 @@ final class AppCoordinator: ObservableObject {
             let movie = AVAssetWriterMovieWriter(outputURL: BundleLayout.movie(in: bundleURL))
 
             let sourceInfo: Metadata.SourceInfo
+            let videoWidth: Int
+            let videoHeight: Int
+            switch target {
+            case .display(let d):
+                videoWidth = d.width * 2
+                videoHeight = d.height * 2
+            case .window(let w):
+                videoWidth = max(Int(w.frame.width) * 2, 64)
+                videoHeight = max(Int(w.frame.height) * 2, 64)
+            }
             switch config.source {
             case .display(let id, let name):
                 sourceInfo = .display(displayId: UInt32(id), displayName: name)
@@ -66,7 +76,7 @@ final class AppCoordinator: ObservableObject {
                 bundleURL: bundleURL,
                 movieWriter: movie,
                 sourceInfo: sourceInfo,
-                video: .init(width: 2880, height: 1800, fps: 60, codec: "h264", colorSpace: "sRGB"),
+                video: .init(width: videoWidth, height: videoHeight, fps: 60, codec: "h264", colorSpace: "sRGB"),
                 audio: .init(micDeviceUID: config.micDeviceUID ?? "", sampleRateHz: 48_000, channelCount: 1)
             )
 
