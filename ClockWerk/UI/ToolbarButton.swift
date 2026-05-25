@@ -44,7 +44,7 @@ struct ToolbarButton: View {
                 RoundedRectangle(cornerRadius: 8)
                     .fill(backgroundColor)
             )
-            .opacity(enabled ? 1.0 : 0.4)
+            .opacity(enabled ? 1.0 : 0.55)
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
