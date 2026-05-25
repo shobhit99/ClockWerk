@@ -12,6 +12,8 @@ struct EditorView: View {
     @ObservedObject var viewModel: EditorViewModel
     @ObservedObject var playback: PlaybackController
     @State private var currentFrame: CVPixelBuffer?
+    @State private var isFetchingFrame: Bool = false
+    @State private var lastFetchedTime: CMTime = .invalid
 
     var body: some View {
         VStack(spacing: 0) {
@@ -61,10 +63,34 @@ struct EditorView: View {
             .background(Color(NSColor.windowBackgroundColor))
         }
         .frame(minWidth: 980, minHeight: 600)
-        .task(id: playback.currentTime) {
-            do {
-                currentFrame = try await viewModel.frameSource.frame(at: playback.currentTime)
-            } catch { }
+        .onChange(of: playback.currentTime) { _, newTime in
+            Task { await fetchFrameIfIdle(at: newTime) }
         }
+        .task {
+            // Initial frame
+            await fetchFrameIfIdle(at: playback.currentTime)
+        }
+    }
+
+    /// Serialize frame fetches: skip if one is already in flight. When the in-flight
+    /// fetch completes, the loop checks whether the playhead has advanced past the
+    /// last fetched time and, if so, kicks off another fetch. Prevents the queue
+    /// build-up that happens when the AVAssetReader rebuild is slower than the 60Hz
+    /// CADisplayLink tick rate.
+    private func fetchFrameIfIdle(at time: CMTime) async {
+        guard !isFetchingFrame else { return }
+        isFetchingFrame = true
+        defer { isFetchingFrame = false }
+
+        // Loop so we always catch up to the latest currentTime when the prior fetch
+        // ended on a stale value.
+        repeat {
+            let target = playback.currentTime
+            if target == lastFetchedTime { return }
+            lastFetchedTime = target
+            if let frame = try? await viewModel.frameSource.frame(at: target) {
+                currentFrame = frame
+            }
+        } while playback.currentTime != lastFetchedTime
     }
 }
