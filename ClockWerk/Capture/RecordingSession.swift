@@ -50,7 +50,10 @@ actor RecordingSession {
                 try await group.waitForAll()
             }
         } catch {
-            transition(.error(String(describing: error)))
+            // Reset to .idle so the user can retry. Drop source references —
+            // partial setups can be reconstructed cleanly on the next attempt.
+            self.screen = nil; self.mic = nil; self.cursor = nil
+            transition(.idle)
             throw error
         }
         transition(.ready)
@@ -70,7 +73,12 @@ actor RecordingSession {
                 try await group.waitForAll()
             }
         } catch {
-            transition(.error(String(describing: error)))
+            // Try to clean up any sources that did start, then reset to .idle for retry.
+            async let _: Void = s.stop()
+            async let _: Void = m.stop()
+            async let _: Void = c.stop()
+            self.screen = nil; self.mic = nil; self.cursor = nil
+            transition(.idle)
             throw error
         }
         transition(.recording(startedAt: anchor))

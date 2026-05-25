@@ -16,6 +16,15 @@ actor CursorCaptureSource: CaptureSource {
     private var lastMoveEmittedNanos: UInt64 = 0
     private let minMoveIntervalNanos: UInt64 = 8_300_000 // ~120 Hz
 
+    /// Set in prepare() based on Accessibility permission. If false, start()/stop() are no-ops
+    /// and the cursor stream stays empty. Recording proceeds without cursor metadata —
+    /// cursor.jsonl is just empty.
+    ///
+    /// Defaults to true so tests that inject a `FakeMouseEventTap` and skip prepare() still
+    /// receive events. Production callers always go through prepare() first, which sets it
+    /// based on the actual AX check.
+    private var hasAccessibilityPermission: Bool = true
+
     init(tap: any MouseEventTap, clock: Clock = .hostTime) {
         self.tap = tap
         self.clock = clock
@@ -25,15 +34,21 @@ actor CursorCaptureSource: CaptureSource {
     }
 
     func prepare() async throws {
-        // Validate Accessibility permission without touching the tap.
-        // The tap's one-shot AsyncStream means we can't safely start/stop it during prepare.
-        guard AXIsProcessTrusted() else {
-            throw CaptureError.permissionDenied("Accessibility")
+        // Cursor capture is optional. If Accessibility isn't granted, log it and let the
+        // recording proceed with no cursor track. Don't throw — the alternative is the
+        // entire recording failing for an optional feature.
+        hasAccessibilityPermission = AXIsProcessTrusted()
+        if !hasAccessibilityPermission {
+            Self.logger.warning("Accessibility permission not granted; cursor capture disabled for this session. cursor.jsonl will be empty.")
         }
     }
 
     func start(at hostTime: CMTime) async throws {
         anchorHostTime = hostTime
+        guard hasAccessibilityPermission else {
+            // No tap installed; the events AsyncStream simply never emits.
+            return
+        }
         try await tap.start()
 
         let localTap = tap
@@ -48,7 +63,9 @@ actor CursorCaptureSource: CaptureSource {
     func stop() async {
         consumeTask?.cancel()
         consumeTask = nil
-        await tap.stop()
+        if hasAccessibilityPermission {
+            await tap.stop()
+        }
         cont.finish()
     }
 
