@@ -34,6 +34,7 @@
 		B6D56E9BE3234CB1D5691398 /* PermissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF9ADCFD4D1A658CD96F0AF7 /* PermissionsView.swift */; };
 		BAB84D8815869CC09868C611 /* ClockWerkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7DD9742A3AF9E995605D117 /* ClockWerkApp.swift */; };
 		C3F893EA7C36EB0E7B645D30 /* BundleLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45CAC09ECEE5449BC2A9E60 /* BundleLayout.swift */; };
+		C49F3D602A92508CF95E4633 /* RecentRecordingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038E28BD8160CBF62AF968FC /* RecentRecordingsView.swift */; };
 		D5C3FCDF3988F85E0C94505F /* CountdownOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2928734264E72A72F80AE896 /* CountdownOverlay.swift */; };
 		D8BAB36DAAE109A2E071CCD4 /* RecordingConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = A489595242AD1D109077FF03 /* RecordingConfig.swift */; };
 		E35EF1D53BAABAFAE7869CCD /* CaptureError.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3743425FF0DC81CB36DD796 /* CaptureError.swift */; };
@@ -63,6 +64,7 @@
 
 /* Begin PBXFileReference section */
 		018018237CA8D03A041E4A96 /* ClockWerk.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClockWerk.entitlements; sourceTree = "<group>"; };
+		038E28BD8160CBF62AF968FC /* RecentRecordingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentRecordingsView.swift; sourceTree = "<group>"; };
 		0776F89FD944325ABDEBAFA8 /* HotkeyManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManagerTests.swift; sourceTree = "<group>"; };
 		09FB92501DE187D7AD68FFB9 /* CaptureSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSource.swift; sourceTree = "<group>"; };
 		2133B33A355FF0DA306E91FB /* RecentItemsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentItemsStoreTests.swift; sourceTree = "<group>"; };
@@ -150,6 +152,7 @@
 			isa = PBXGroup;
 			children = (
 				2928734264E72A72F80AE896 /* CountdownOverlay.swift */,
+				038E28BD8160CBF62AF968FC /* RecentRecordingsView.swift */,
 				615AA485C22B81030283E1CF /* RecorderPanel.swift */,
 				8E2AF052F84789E2B226E9F9 /* RecorderPanelContentView.swift */,
 				608CC83EF7053B1BB16FB9F5 /* SourcePickerView.swift */,
@@ -410,6 +413,7 @@
 				4A2D50DBD5ED10778583CAA7 /* PermissionsCoordinator.swift in Sources */,
 				B6D56E9BE3234CB1D5691398 /* PermissionsView.swift in Sources */,
 				B68FE2E2818569F015AA1FD4 /* RecentItemsStore.swift in Sources */,
+				C49F3D602A92508CF95E4633 /* RecentRecordingsView.swift in Sources */,
 				B6A016326039D709BBAFB6A2 /* RecorderPanel.swift in Sources */,
 				1FADB4C88BA6DA7795D7104E /* RecorderPanelContentView.swift in Sources */,
 				D8BAB36DAAE109A2E071CCD4 /* RecordingConfig.swift in Sources */,
