@@ -12,6 +12,8 @@ struct Project: Equatable, Codable, Sendable {
     var cornerRadius: Double
     var shadow: ShadowStyle
     var audio: AudioMix
+    var zoomBlocks: [ZoomBlock] = []
+    var zoomAutoDetectionRun: Bool = false
 
     init(
         trim: TrimRange,
@@ -21,7 +23,9 @@ struct Project: Equatable, Codable, Sendable {
         padding: Double = 0.08,
         cornerRadius: Double = 12,
         shadow: ShadowStyle = ShadowStyle(),
-        audio: AudioMix = AudioMix()
+        audio: AudioMix = AudioMix(),
+        zoomBlocks: [ZoomBlock] = [],
+        zoomAutoDetectionRun: Bool = false
     ) {
         self.trim = trim
         self.canvasAspect = canvasAspect
@@ -31,6 +35,8 @@ struct Project: Equatable, Codable, Sendable {
         self.cornerRadius = cornerRadius.clamped(to: 0...40)
         self.shadow = shadow
         self.audio = audio
+        self.zoomBlocks = zoomBlocks
+        self.zoomAutoDetectionRun = zoomAutoDetectionRun
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -42,6 +48,8 @@ struct Project: Equatable, Codable, Sendable {
         case cornerRadius = "corner_radius"
         case shadow
         case audio
+        case zoomBlocks = "zoom_blocks"
+        case zoomAutoDetectionRun = "zoom_auto_detection_run"
     }
 
     init(from decoder: Decoder) throws {
@@ -54,6 +62,8 @@ struct Project: Equatable, Codable, Sendable {
         self.cornerRadius = (try c.decodeIfPresent(Double.self, forKey: .cornerRadius) ?? 12).clamped(to: 0...40)
         self.shadow = try c.decodeIfPresent(ShadowStyle.self, forKey: .shadow) ?? ShadowStyle()
         self.audio = try c.decodeIfPresent(AudioMix.self, forKey: .audio) ?? AudioMix()
+        self.zoomBlocks = try c.decodeIfPresent([ZoomBlock].self, forKey: .zoomBlocks) ?? []
+        self.zoomAutoDetectionRun = try c.decodeIfPresent(Bool.self, forKey: .zoomAutoDetectionRun) ?? false
     }
 }
 

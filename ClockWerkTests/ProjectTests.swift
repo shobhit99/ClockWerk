@@ -1,5 +1,6 @@
 import XCTest
 import CoreMedia
+import CoreGraphics
 @testable import ClockWerk
 
 final class ProjectTests: XCTestCase {
@@ -172,5 +173,56 @@ final class ProjectTests: XCTestCase {
         )
         XCTAssertEqual(mix.effectiveMicVolume, 0)
         XCTAssertEqual(mix.effectiveSystemVolume, 1.0)
+    }
+}
+
+extension ProjectTests {
+    func test_defaultProject_hasEmptyZoomBlocks_andAutoDetectionFlagFalse() {
+        let project = Project(trim: .zeroToOneSecond)
+        XCTAssertEqual(project.zoomBlocks.count, 0)
+        XCTAssertFalse(project.zoomAutoDetectionRun)
+    }
+
+    func test_zoomBlocks_roundTripThroughJSON() throws {
+        var project = Project(trim: .zeroToOneSecond)
+        let block = ZoomBlock(
+            id: UUID(),
+            startTime: CMTime(seconds: 0.5, preferredTimescale: 600),
+            endTime: CMTime(seconds: 1.5, preferredTimescale: 600),
+            easeInDuration: CMTime(seconds: 0.3, preferredTimescale: 600),
+            easeOutDuration: CMTime(seconds: 0.5, preferredTimescale: 600),
+            zoomLevel: 2.5,
+            focusPoint: CGPoint(x: 0.4, y: 0.6),
+            source: .manual
+        )
+        project.zoomBlocks = [block]
+        project.zoomAutoDetectionRun = true
+
+        let data = try Project.encoder.encode(project)
+        let decoded = try Project.decoder.decode(Project.self, from: data)
+
+        XCTAssertEqual(decoded.zoomBlocks.count, 1)
+        XCTAssertEqual(decoded.zoomBlocks[0].id, block.id)
+        XCTAssertEqual(decoded.zoomBlocks[0].zoomLevel, 2.5, accuracy: 0.0001)
+        XCTAssertTrue(decoded.zoomAutoDetectionRun)
+    }
+
+    func test_decodingOldProjectWithoutZoomFields_defaultsCleanly() throws {
+        let json = """
+        {
+          "trim": {"in_seconds": 0, "out_seconds": 5, "timescale": 600},
+          "canvas_aspect": "ratio_16_9",
+          "background": {"kind": "none"},
+          "background_blur": 0,
+          "padding": 0.08,
+          "corner_radius": 12,
+          "shadow": {"enabled": true, "radius": 24, "opacity": 0.35},
+          "audio": {"mic_volume": 1, "mic_muted": false, "system_volume": 1, "system_muted": false}
+        }
+        """.data(using: .utf8)!
+
+        let decoded = try Project.decoder.decode(Project.self, from: json)
+        XCTAssertEqual(decoded.zoomBlocks, [])
+        XCTAssertFalse(decoded.zoomAutoDetectionRun)
     }
 }
