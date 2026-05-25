@@ -16,7 +16,10 @@ actor VideoFrameSource: VideoFrameProviding {
     func frame(at time: CMTime) async throws -> CVPixelBuffer? {
         let asset = AVURLAsset(url: assetURL)
         let videoTracks = try await asset.loadTracks(withMediaType: .video)
-        guard let videoTrack = videoTracks.first else { return nil }
+        guard let videoTrack = videoTracks.first else {
+            Self.logger.error("no video tracks in \(self.assetURL.path, privacy: .public)")
+            return nil
+        }
 
         let outputSettings: [String: Any] = [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
@@ -27,10 +30,17 @@ actor VideoFrameSource: VideoFrameProviding {
         output.alwaysCopiesSampleData = false
 
         let reader = try AVAssetReader(asset: asset)
-        // Snap to a small window starting at `time`; one frame should fall in it.
         let duration = try await asset.load(.duration)
-        let windowEnd = min(CMTimeAdd(time, CMTime(seconds: 0.5, preferredTimescale: time.timescale)), duration)
-        reader.timeRange = CMTimeRange(start: time, end: windowEnd)
+
+        // Normalize the seek time to a high-resolution timescale (600). Caller may pass
+        // CMTime.zero (timescale=1), which would make `CMTime(seconds: 0.5, preferredTimescale: 1)`
+        // round to 0 and collapse the window — no frames returned.
+        let stableTimescale: CMTimeScale = 600
+        let stableTime = CMTimeConvertScale(time, timescale: stableTimescale, method: .roundHalfAwayFromZero)
+        let windowHalfSecond = CMTime(seconds: 0.5, preferredTimescale: stableTimescale)
+        let windowEnd = min(CMTimeAdd(stableTime, windowHalfSecond), duration)
+        reader.timeRange = CMTimeRange(start: stableTime, end: windowEnd)
+
         guard reader.canAdd(output) else {
             Self.logger.error("reader cannot add output for \(self.assetURL.path, privacy: .public)")
             return nil
@@ -43,6 +53,7 @@ actor VideoFrameSource: VideoFrameProviding {
 
         guard let sample = output.copyNextSampleBuffer(),
               let pb = CMSampleBufferGetImageBuffer(sample) else {
+            Self.logger.warning("no frame returned for time \(CMTimeGetSeconds(time))s (window \(CMTimeGetSeconds(stableTime))…\(CMTimeGetSeconds(windowEnd)))")
             return nil
         }
         return pb

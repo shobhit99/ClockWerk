@@ -82,9 +82,12 @@ enum BundleReader {
     }
 
     private static func defaultProject(forDurationMs durationMs: Int) -> Project {
+        // Use timescale 600 (standard movie timescale) so derived times retain
+        // sub-second resolution. CMTime.zero (timescale=1) would collapse half-second
+        // arithmetic to integer seconds.
         Project(trim: TrimRange(
-            inTime: .zero,
-            outTime: CMTime(value: CMTimeValue(durationMs), timescale: 1000)
+            inTime: CMTime(value: 0, timescale: 600),
+            outTime: CMTime(seconds: Double(durationMs) / 1000.0, preferredTimescale: 600)
         ))
     }
 
