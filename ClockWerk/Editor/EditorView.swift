@@ -37,7 +37,7 @@ struct EditorView: View {
                 ZStack {
                     Color.black
                     MetalPreviewView(device: viewModel.resources.device) { [viewModel, currentFrame] texture, drawableSize in
-                        let canvas = Canvas.build(from: viewModel.project, recording: viewModel.recording, videoFrame: currentFrame)
+                        let canvas = Canvas.build(from: viewModel.project, recording: viewModel.recording, videoFrame: currentFrame, atTime: viewModel.playback.currentTime)
                         viewModel.compositor.render(canvas, time: viewModel.playback.currentTime, into: texture)
                     }
                 }

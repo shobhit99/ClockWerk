@@ -161,7 +161,7 @@ actor ExportPipeline {
                             guard let metalTexture = Self.makeRenderTarget(from: outBuffer, resources: resources) else {
                                 return false
                             }
-                            let canvas = Canvas.build(from: project, recording: recording, videoFrame: sourceFrame)
+                            let canvas = Canvas.build(from: project, recording: recording, videoFrame: sourceFrame, atTime: sourceTime)
                             compositor.render(canvas, time: sourceTime, into: metalTexture)
                             return true
                         }

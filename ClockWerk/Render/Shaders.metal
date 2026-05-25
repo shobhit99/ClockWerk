@@ -49,12 +49,15 @@ fragment float4 background_fragment(
 // MARK: - Video
 
 struct VideoUniforms {
-    float2 viewportSize;       // pixel size of render target
-    float2 videoRectOrigin;    // top-left of video rect, in viewport pixels (Y-down)
-    float2 videoRectSize;      // video rect size in pixels
-    float cornerRadius;        // in pixels
-    float shadowRadius;        // in pixels, 0 = no shadow
-    float shadowOpacity;       // 0..1
+    float2 viewportSize;          // pixel size of render target
+    float2 videoRectOrigin;       // top-left of video rect, in viewport pixels (Y-down)
+    float2 videoRectSize;         // video rect size in pixels
+    float cornerRadius;           // in pixels
+    float shadowRadius;           // in pixels, 0 = no shadow
+    float shadowOpacity;          // 0..1
+    float videoSamplingScale;     // zoom factor (1.0 = no zoom)
+    float2 videoSamplingOffset;   // focus point in normalised [0,1] video coords
+    float _pad;
 };
 
 // Signed distance to a rounded rectangle
@@ -88,6 +91,9 @@ fragment float4 video_fragment(
     if (d < 0.0) {
         // Inside video rect: sample
         float2 local = (fragPixel - u.videoRectOrigin) / u.videoRectSize;
+        // Apply zoom around the focus point. When videoSamplingScale = 1.0, this is a no-op.
+        local = (local - u.videoSamplingOffset) / u.videoSamplingScale + u.videoSamplingOffset;
+        local = clamp(local, float2(0.0), float2(1.0));
         float4 sampleColor = videoTex.sample(s, local);
         // AA edge: feather the last pixel for smooth corners
         float edgeAlpha = saturate(1.0 - smoothstep(-1.0, 0.0, d));

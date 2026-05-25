@@ -28,7 +28,7 @@ final class CanvasTests: XCTestCase {
 
     func test_canvas_build_producesBackgroundThenVideoNode() {
         let project = Project(trim: .zeroToOneSecond)
-        let canvas = Canvas.build(from: project, recording: makeRecording(), videoFrame: nil)
+        let canvas = Canvas.build(from: project, recording: makeRecording(), videoFrame: nil, atTime: .zero)
         XCTAssertEqual(canvas.nodes.count, 2)
         XCTAssertTrue(canvas.nodes[0] is BackgroundNode)
         XCTAssertTrue(canvas.nodes[1] is VideoNode)
@@ -37,7 +37,7 @@ final class CanvasTests: XCTestCase {
     func test_canvas_backgroundNode_reflectsProjectBackgroundStyle() {
         var project = Project(trim: .zeroToOneSecond)
         project.background = .color(r: 0.5, g: 0.5, b: 0.5, a: 1)
-        let canvas = Canvas.build(from: project, recording: makeRecording(), videoFrame: nil)
+        let canvas = Canvas.build(from: project, recording: makeRecording(), videoFrame: nil, atTime: .zero)
         guard let bg = canvas.nodes[0] as? BackgroundNode else { return XCTFail("expected BackgroundNode") }
         if case .color(let r, _, _, _) = bg.style {
             XCTAssertEqual(r, 0.5, accuracy: 0.0001)
@@ -50,7 +50,7 @@ final class CanvasTests: XCTestCase {
         var project = Project(trim: .zeroToOneSecond)
         project.padding = 0.10
         project.cornerRadius = 20
-        let canvas = Canvas.build(from: project, recording: makeRecording(), videoFrame: nil)
+        let canvas = Canvas.build(from: project, recording: makeRecording(), videoFrame: nil, atTime: .zero)
         guard let video = canvas.nodes[1] as? VideoNode else { return XCTFail("expected VideoNode") }
         XCTAssertEqual(video.padding, 0.10, accuracy: 0.0001)
         XCTAssertEqual(video.cornerRadius, 20, accuracy: 0.0001)
@@ -58,9 +58,52 @@ final class CanvasTests: XCTestCase {
 
     func test_canvas_videoNode_withNilFrame_isStillPresent() {
         let project = Project(trim: .zeroToOneSecond)
-        let canvas = Canvas.build(from: project, recording: makeRecording(), videoFrame: nil)
+        let canvas = Canvas.build(from: project, recording: makeRecording(), videoFrame: nil, atTime: .zero)
         let video = canvas.nodes[1] as? VideoNode
         XCTAssertNotNil(video)
         XCTAssertNil(video?.frame)
+    }
+}
+
+extension CanvasTests {
+    func test_canvas_videoNode_reflectsActiveZoomBlock() {
+        var project = Project(trim: .zeroToOneSecond)
+        let block = ZoomBlock(
+            id: UUID(),
+            startTime: CMTime(seconds: 0.0, preferredTimescale: 600),
+            endTime: CMTime(seconds: 2.0, preferredTimescale: 600),
+            easeInDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
+            easeOutDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
+            zoomLevel: 3.0,
+            focusPoint: CGPoint(x: 0.25, y: 0.75),
+            source: .auto
+        )
+        project.zoomBlocks = [block]
+
+        let recording = makeRecording()
+        let canvas = Canvas.build(
+            from: project,
+            recording: recording,
+            videoFrame: nil,
+            atTime: CMTime(seconds: 1.0, preferredTimescale: 600)
+        )
+        guard let video = canvas.nodes[1] as? VideoNode else { return XCTFail("expected VideoNode") }
+        XCTAssertEqual(video.zoom, 3.0, accuracy: 0.001)
+        XCTAssertEqual(video.focusPoint.x, 0.25, accuracy: 0.001)
+        XCTAssertEqual(video.focusPoint.y, 0.75, accuracy: 0.001)
+    }
+
+    func test_canvas_videoNode_identityZoomWhenNoActiveBlock() {
+        let project = Project(trim: .zeroToOneSecond)
+        let canvas = Canvas.build(
+            from: project,
+            recording: makeRecording(),
+            videoFrame: nil,
+            atTime: CMTime(seconds: 0.5, preferredTimescale: 600)
+        )
+        guard let video = canvas.nodes[1] as? VideoNode else { return XCTFail("expected VideoNode") }
+        XCTAssertEqual(video.zoom, 1.0, accuracy: 0.0001)
+        XCTAssertEqual(video.focusPoint.x, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(video.focusPoint.y, 0.5, accuracy: 0.0001)
     }
 }

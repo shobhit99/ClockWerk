@@ -13,6 +13,8 @@ final class VideoNode: RenderNode {
     let cornerRadius: Double
     let shadow: ShadowStyle
     let sourceAspectRatio: Double
+    let zoom: Double          // 1.0 = no zoom
+    let focusPoint: CGPoint   // (0.5, 0.5) = video center
 
     private struct Uniforms {
         var viewportSize: SIMD2<Float>
@@ -21,17 +23,29 @@ final class VideoNode: RenderNode {
         var cornerRadius: Float
         var shadowRadius: Float
         var shadowOpacity: Float
+        var videoSamplingScale: Float
+        var videoSamplingOffset: SIMD2<Float>
         var _pad: Float = 0
     }
 
     private static var pipeline: (any MTLRenderPipelineState)?
 
-    init(frame: CVPixelBuffer?, padding: Double, cornerRadius: Double, shadow: ShadowStyle, sourceAspectRatio: Double) {
+    init(
+        frame: CVPixelBuffer?,
+        padding: Double,
+        cornerRadius: Double,
+        shadow: ShadowStyle,
+        sourceAspectRatio: Double,
+        zoom: Double = 1.0,
+        focusPoint: CGPoint = CGPoint(x: 0.5, y: 0.5)
+    ) {
         self.frame = frame
         self.padding = padding
         self.cornerRadius = cornerRadius
         self.shadow = shadow
         self.sourceAspectRatio = sourceAspectRatio
+        self.zoom = zoom
+        self.focusPoint = focusPoint
     }
 
     func encode(into encoder: any MTLRenderCommandEncoder, time: CMTime, viewportSize: CGSize, resources: RenderResources) {
@@ -62,7 +76,9 @@ final class VideoNode: RenderNode {
             videoRectSize: .init(Float(w), Float(h)),
             cornerRadius: Float(cornerRadius),
             shadowRadius: Float(shadow.enabled ? shadow.radius : 0),
-            shadowOpacity: Float(shadow.enabled ? shadow.opacity : 0)
+            shadowOpacity: Float(shadow.enabled ? shadow.opacity : 0),
+            videoSamplingScale: Float(zoom),
+            videoSamplingOffset: .init(Float(focusPoint.x), Float(focusPoint.y))
         )
 
         encoder.setFragmentBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 0)
