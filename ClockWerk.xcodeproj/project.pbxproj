@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		0CE316760B0DB272CCF59E16 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9DC80F60BFB07F8B18C21F9F /* Assets.xcassets */; };
+		24F445C0A3C3B410CE066718 /* CursorEventTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F800C77FDFCBF0F410B2916F /* CursorEventTests.swift */; };
+		8C56899A94955DE4736DB4E0 /* CursorEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C934178F2986E820E38F742 /* CursorEvent.swift */; };
 		BAB84D8815869CC09868C611 /* ClockWerkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7DD9742A3AF9E995605D117 /* ClockWerkApp.swift */; };
 		E5F1C8BB1A4093766006731B /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C7BA6EC42DF5C3E25D3F1D0 /* AppDelegate.swift */; };
 /* End PBXBuildFile section */
@@ -32,6 +34,7 @@
 /* Begin PBXFileReference section */
 		018018237CA8D03A041E4A96 /* ClockWerk.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClockWerk.entitlements; sourceTree = "<group>"; };
 		2C7BA6EC42DF5C3E25D3F1D0 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		2C934178F2986E820E38F742 /* CursorEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorEvent.swift; sourceTree = "<group>"; };
 		4716D44813B8F455C3DDA2EA /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
 		476C1DF8B1770DA8331EB285 /* ClockWerk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClockWerk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		80A064E80A0105C754AACC3C /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
@@ -40,6 +43,7 @@
 		9DC80F60BFB07F8B18C21F9F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B7DD9742A3AF9E995605D117 /* ClockWerkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockWerkApp.swift; sourceTree = "<group>"; };
 		DA891E2C1B227117A15AE6B0 /* ClockWerkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ClockWerkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F800C77FDFCBF0F410B2916F /* CursorEventTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorEventTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -69,6 +73,7 @@
 			isa = PBXGroup;
 			children = (
 				4716D44813B8F455C3DDA2EA /* .gitkeep */,
+				F800C77FDFCBF0F410B2916F /* CursorEventTests.swift */,
 			);
 			path = ClockWerkTests;
 			sourceTree = "<group>";
@@ -85,8 +90,17 @@
 			isa = PBXGroup;
 			children = (
 				88CDAB4129063B5EB2149ECF /* App */,
+				C4A62F977CB358B0E359290F /* Capture */,
 			);
 			path = ClockWerk;
+			sourceTree = "<group>";
+		};
+		C4A62F977CB358B0E359290F /* Capture */ = {
+			isa = PBXGroup;
+			children = (
+				2C934178F2986E820E38F742 /* CursorEvent.swift */,
+			);
+			path = Capture;
 			sourceTree = "<group>";
 		};
 		F4C37C096B7037F2CD861B64 = {
@@ -223,6 +237,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				24F445C0A3C3B410CE066718 /* CursorEventTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -232,6 +247,7 @@
 			files = (
 				E5F1C8BB1A4093766006731B /* AppDelegate.swift in Sources */,
 				BAB84D8815869CC09868C611 /* ClockWerkApp.swift in Sources */,
+				8C56899A94955DE4736DB4E0 /* CursorEvent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
