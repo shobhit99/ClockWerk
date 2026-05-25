@@ -36,5 +36,6 @@ final class Compositor {
         }
         encoder.endEncoding()
         commandBuffer.commit()
+        commandBuffer.waitUntilCompleted()
     }
 }
