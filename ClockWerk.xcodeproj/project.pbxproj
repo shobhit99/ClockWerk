@@ -13,6 +13,7 @@
 		0CE316760B0DB272CCF59E16 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9DC80F60BFB07F8B18C21F9F /* Assets.xcassets */; };
 		10C5446B103BA1D73DF6400E /* BundleWriterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCBB84287E70536CBDA521BB /* BundleWriterTests.swift */; };
 		15113C81E33A7CFB010D1E82 /* CanvasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A00A79AC17D911AD7A307CC /* CanvasTests.swift */; };
+		180720BCD35DA16EB30DC57F /* BackgroundNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FEFBD877E3BC7CE3A7E621E /* BackgroundNode.swift */; };
 		1BC32B1228FBFBD4ECD0C15B /* ToolbarButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3263F2A02F67828C6979BCD8 /* ToolbarButton.swift */; };
 		1D949477A60A7A402EC5605F /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5E05560570FA6A70FC924C /* HotkeyManager.swift */; };
 		1FADB4C88BA6DA7795D7104E /* RecorderPanelContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E2AF052F84789E2B226E9F9 /* RecorderPanelContentView.swift */; };
@@ -130,6 +131,7 @@
 		542AEBE96D12BBEB2332C2EC /* EditsWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditsWriter.swift; sourceTree = "<group>"; };
 		55289087C6B60362C7684AEE /* BundleFixtureBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundleFixtureBuilder.swift; sourceTree = "<group>"; };
 		58C3E523057158B9F309B0D3 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
+		5FEFBD877E3BC7CE3A7E621E /* BackgroundNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundNode.swift; sourceTree = "<group>"; };
 		615AA485C22B81030283E1CF /* RecorderPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderPanel.swift; sourceTree = "<group>"; };
 		68CF7A5E02A51BB5BF3B6231 /* RenderNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderNode.swift; sourceTree = "<group>"; };
 		6C76CCA7DC88604968604A4A /* PermissionsCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsCoordinatorTests.swift; sourceTree = "<group>"; };
@@ -198,6 +200,7 @@
 		4048FB5AF36C15397D28CBEE /* Render */ = {
 			isa = PBXGroup;
 			children = (
+				5FEFBD877E3BC7CE3A7E621E /* BackgroundNode.swift */,
 				B1453F4B2D5E12A78F30A0B7 /* Canvas.swift */,
 				5093A3D2FEE3EC1BFE8E9411 /* Compositor.swift */,
 				68CF7A5E02A51BB5BF3B6231 /* RenderNode.swift */,
@@ -544,6 +547,7 @@
 				E5F1C8BB1A4093766006731B /* AppDelegate.swift in Sources */,
 				07741FAF86ED6F71CEBD327C /* AudioFileWriter.swift in Sources */,
 				C61D450C6E2DF102535A6D45 /* BackgroundLibrary.swift in Sources */,
+				180720BCD35DA16EB30DC57F /* BackgroundNode.swift in Sources */,
 				C3F893EA7C36EB0E7B645D30 /* BundleLayout.swift in Sources */,
 				DC02E19102D43928873F557D /* BundleReader.swift in Sources */,
 				81988E10B574C4BC1F0F3113 /* BundleWriter.swift in Sources */,
