@@ -64,8 +64,16 @@ struct Metadata: Equatable, Codable {
         let micDeviceUID: String
         let sampleRateHz: Int
         let channelCount: Int
+        var micFilePresent: Bool = false
+        var systemAudioFilePresent: Bool = false
 
-        private enum CodingKeys: String, CodingKey { case micDeviceUID = "mic_device_uid", sampleRateHz = "sample_rate_hz", channelCount = "channel_count" }
+        private enum CodingKeys: String, CodingKey {
+            case micDeviceUID = "mic_device_uid"
+            case sampleRateHz = "sample_rate_hz"
+            case channelCount = "channel_count"
+            case micFilePresent = "mic_file_present"
+            case systemAudioFilePresent = "system_audio_file_present"
+        }
     }
 
     struct Diagnostics: Equatable, Codable {

@@ -102,10 +102,9 @@ actor AVAssetWriterMovieWriter: MovieWriter {
             }
         }
 
-        // Audio is temporarily disabled (no audio input was created in
-        // configureWriterFromFirstVideoSample). Silently accept the buffer to
-        // avoid storming the drop counter; we'll re-enable audio once the
-        // format-flexible input path is in place.
+        // Audio is handled by BundleWriter's per-source AudioFileWriters (mic.m4a /
+        // system.m4a). The movie writer only encodes video, so audio samples that
+        // reach here are silently accepted to keep the call-site contract intact.
         if track != .video {
             return true
         }

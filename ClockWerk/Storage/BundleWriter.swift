@@ -10,7 +10,7 @@ actor BundleWriter {
     private let movieWriter: any MovieWriter
     private let sourceInfo: Metadata.SourceInfo
     private let video: Metadata.Video
-    private let audio: Metadata.Audio
+    private var audio: Metadata.Audio
 
     private var diagnostics = Metadata.Diagnostics(
         droppedVideoFrames: 0,
@@ -24,18 +24,26 @@ actor BundleWriter {
     private var didStart = false
     private var didFinalize = false
 
+    // Per-source audio file writers — created in start(), finalized in finalize().
+    private var micFileWriter: (any AudioFileWriting)?
+    private var systemAudioFileWriter: (any AudioFileWriting)?
+
     init(
         bundleURL: URL,
         movieWriter: any MovieWriter,
         sourceInfo: Metadata.SourceInfo,
         video: Metadata.Video,
-        audio: Metadata.Audio
+        audio: Metadata.Audio,
+        micFileWriterOverride: (any AudioFileWriting)? = nil,
+        systemAudioFileWriterOverride: (any AudioFileWriting)? = nil
     ) {
         self.bundleURL = bundleURL
         self.movieWriter = movieWriter
         self.sourceInfo = sourceInfo
         self.video = video
         self.audio = audio
+        self.micFileWriter = micFileWriterOverride
+        self.systemAudioFileWriter = systemAudioFileWriterOverride
     }
 
     func start() async throws {
@@ -50,8 +58,25 @@ actor BundleWriter {
 
         try await movieWriter.start(
             videoSettings: defaultVideoSettings(),
-            audioSettings: defaultAudioSettings()
+            audioSettings: [:]   // audio is handled by per-source AudioFileWriters
         )
+
+        // Create audio file writers only if no override was injected (tests inject fakes).
+        if micFileWriter == nil {
+            let mic = AudioFileWriter(outputURL: BundleLayout.micAudio(in: bundleURL))
+            try await mic.start()
+            micFileWriter = mic
+        } else {
+            try await micFileWriter?.start()
+        }
+
+        if systemAudioFileWriter == nil {
+            let sys = AudioFileWriter(outputURL: BundleLayout.systemAudio(in: bundleURL))
+            try await sys.start()
+            systemAudioFileWriter = sys
+        } else {
+            try await systemAudioFileWriter?.start()
+        }
     }
 
     func startSession(at time: CMTime) async {
@@ -65,13 +90,17 @@ actor BundleWriter {
     }
 
     func append(mic buffer: CMSampleBuffer) async -> Bool {
-        let ok = await movieWriter.append(buffer, to: .mic)
+        // Audio is routed exclusively to the per-source AudioFileWriter; it never
+        // reaches the movie writer.
+        let ok = await micFileWriter?.append(buffer) ?? false
         if !ok { diagnostics.droppedMicBuffers += 1 }
         return ok
     }
 
     func append(systemAudio buffer: CMSampleBuffer) async -> Bool {
-        let ok = await movieWriter.append(buffer, to: .systemAudio)
+        // Audio is routed exclusively to the per-source AudioFileWriter; it never
+        // reaches the movie writer.
+        let ok = await systemAudioFileWriter?.append(buffer) ?? false
         if !ok { diagnostics.droppedSystemAudioBuffers += 1 }
         return ok
     }
@@ -110,6 +139,26 @@ actor BundleWriter {
             throw error
         }
 
+        // Finalize audio writers before writing metadata so we can reflect which
+        // files were actually produced in metadata.json.
+        do {
+            let result = try await micFileWriter?.finalize()
+            if case .written = result {
+                audio.micFilePresent = true
+            }
+        } catch {
+            Self.logger.error("mic audio finalize failed: \(String(describing: error), privacy: .public)")
+        }
+
+        do {
+            let result = try await systemAudioFileWriter?.finalize()
+            if case .written = result {
+                audio.systemAudioFilePresent = true
+            }
+        } catch {
+            Self.logger.error("system audio finalize failed: \(String(describing: error), privacy: .public)")
+        }
+
         try? cursorFileHandle?.close()
         cursorFileHandle = nil
 
@@ -140,15 +189,6 @@ actor BundleWriter {
             AVVideoWidthKey: video.width,
             AVVideoHeightKey: video.height,
             AVVideoCompressionPropertiesKey: compression
-        ]
-    }
-
-    private func defaultAudioSettings() -> [String: any Sendable] {
-        [
-            AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
-            AVSampleRateKey: audio.sampleRateHz,
-            AVNumberOfChannelsKey: audio.channelCount,
-            AVEncoderBitRateKey: 128_000
         ]
     }
 }

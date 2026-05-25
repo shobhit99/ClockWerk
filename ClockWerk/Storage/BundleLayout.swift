@@ -5,6 +5,8 @@ enum BundleLayout {
     static let utiIdentifier = "com.shobhit.clockwerk.screenstudio"
     static let fileExtension = "screenstudio"
     static let movieFilename = "recording.mov"
+    static let micAudioFilename = "mic.m4a"
+    static let systemAudioFilename = "system.m4a"
     static let cursorFilename = "cursor.jsonl"
     static let metadataFilename = "metadata.json"
     static let schemaVersion = 1
@@ -14,6 +16,8 @@ enum BundleLayout {
     }
 
     static func movie(in bundle: URL) -> URL { bundle.appendingPathComponent(movieFilename) }
+    static func micAudio(in bundle: URL) -> URL { bundle.appendingPathComponent(micAudioFilename) }
+    static func systemAudio(in bundle: URL) -> URL { bundle.appendingPathComponent(systemAudioFilename) }
     static func cursor(in bundle: URL) -> URL { bundle.appendingPathComponent(cursorFilename) }
     static func metadata(in bundle: URL) -> URL { bundle.appendingPathComponent(metadataFilename) }
 
