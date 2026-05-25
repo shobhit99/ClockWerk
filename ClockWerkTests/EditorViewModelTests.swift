@@ -111,3 +111,33 @@ extension EditorViewModelTests {
         XCTAssertFalse(undoManager.canUndo, "should be only one undo entry total")
     }
 }
+
+extension EditorViewModelTests {
+
+    func test_init_runsZoomDetector_whenFlagFalse_andRecordingHasClicks() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let clickCount = recording.cursorEvents.filter { event -> Bool in
+            if case .click(_, _, _, _, let phase) = event { return phase == .down }
+            return false
+        }.count
+        XCTAssertEqual(clickCount, 1, "fixture should have exactly 1 click-down event")
+
+        var p = project
+        p.zoomBlocks = []
+        p.zoomAutoDetectionRun = false
+        let vm = try EditorViewModel(recording: recording, project: p, debounceSeconds: 10)
+        XCTAssertEqual(vm.project.zoomBlocks.count, 1)
+        XCTAssertTrue(vm.project.zoomAutoDetectionRun)
+    }
+
+    func test_init_doesNotRunZoomDetector_whenFlagTrue() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        var (recording, project) = try BundleReader.load(bundle)
+        project.zoomAutoDetectionRun = true
+
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        XCTAssertEqual(vm.project.zoomBlocks.count, 0, "detector should NOT have run")
+        XCTAssertTrue(vm.project.zoomAutoDetectionRun)
+    }
+}

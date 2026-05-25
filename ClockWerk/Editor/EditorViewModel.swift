@@ -123,6 +123,22 @@ final class EditorViewModel: ObservableObject {
             duration: recording.duration
         )
         self.frameSource = VideoFrameSource(assetURL: recording.videoURL)
+
+        // Auto-detect zoom blocks on first open. Direct assignment, NOT via mutate() —
+        // auto-detection is not a user action and shouldn't be undoable.
+        if !self.project.zoomAutoDetectionRun {
+            let detected = ZoomDetector.detect(
+                events: recording.cursorEvents,
+                recordingDuration: recording.duration,
+                videoSize: CGSize(
+                    width: recording.metadata.video.width,
+                    height: recording.metadata.video.height
+                )
+            )
+            self.project.zoomBlocks = detected
+            self.project.zoomAutoDetectionRun = true
+            // The @Published didSet triggers debounced save automatically.
+        }
     }
 
     private func scheduleSave() {
