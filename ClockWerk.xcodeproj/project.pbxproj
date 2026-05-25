@@ -15,6 +15,7 @@
 		24F445C0A3C3B410CE066718 /* CursorEventTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F800C77FDFCBF0F410B2916F /* CursorEventTests.swift */; };
 		25B55657D851C2BFAE42C4FA /* Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D2B3BD91A6D82820F02CDD6 /* Metadata.swift */; };
 		2D7FC9907C2979015CAE85E4 /* FakeMovieWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA8507017304ABAB99231B6 /* FakeMovieWriter.swift */; };
+		2E204DEEFCCF33DC8C655399 /* SourcePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 608CC83EF7053B1BB16FB9F5 /* SourcePickerView.swift */; };
 		4A2D50DBD5ED10778583CAA7 /* PermissionsCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91720E49F64A4EB3CDA69547 /* PermissionsCoordinator.swift */; };
 		594273846C548939A3FBD752 /* CaptureSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09FB92501DE187D7AD68FFB9 /* CaptureSource.swift */; };
 		5A5B2064BC0BDCDCEA44DD91 /* HotkeyManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0776F89FD944325ABDEBAFA8 /* HotkeyManagerTests.swift */; };
@@ -70,6 +71,7 @@
 		4716D44813B8F455C3DDA2EA /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
 		476C1DF8B1770DA8331EB285 /* ClockWerk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClockWerk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4FA8507017304ABAB99231B6 /* FakeMovieWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeMovieWriter.swift; sourceTree = "<group>"; };
+		608CC83EF7053B1BB16FB9F5 /* SourcePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcePickerView.swift; sourceTree = "<group>"; };
 		6C76CCA7DC88604968604A4A /* PermissionsCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsCoordinatorTests.swift; sourceTree = "<group>"; };
 		718BBB19C9A4259516C97853 /* MicCaptureSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicCaptureSource.swift; sourceTree = "<group>"; };
 		779365D5C658F00F4460C024 /* MovieWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieWriter.swift; sourceTree = "<group>"; };
@@ -138,6 +140,14 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		8AFA06694A7642F50A3D987B /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				608CC83EF7053B1BB16FB9F5 /* SourcePickerView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
 		94D669E09A1463CA573DF069 /* Fakes */ = {
 			isa = PBXGroup;
 			children = (
@@ -190,6 +200,7 @@
 				00BD56183C8C2FD0C34ADAC5 /* Permissions */,
 				CDB5EDC18E9321E54F358566 /* Storage */,
 				5FDEF29F9B7D9BBD72698A5A /* Support */,
+				8AFA06694A7642F50A3D987B /* UI */,
 			);
 			path = ClockWerk;
 			sourceTree = "<group>";
@@ -392,6 +403,7 @@
 				D8BAB36DAAE109A2E071CCD4 /* RecordingConfig.swift in Sources */,
 				F3FD73E4BEAF21792C21CCCC /* RecordingSession.swift in Sources */,
 				24D3B8DC8FCA764B9FFAA445 /* ScreenCaptureSource.swift in Sources */,
+				2E204DEEFCCF33DC8C655399 /* SourcePickerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
