@@ -75,6 +75,7 @@
 		CC8DAAD404A6EEBDA197B30F /* Recording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31A4F2485B138E8A83FCFBB1 /* Recording.swift */; };
 		CD01876C5D1950A56003DDCC /* RenderNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68CF7A5E02A51BB5BF3B6231 /* RenderNode.swift */; };
 		CD33A64308EDCFD07845A6AD /* ExportSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11E85C6311A1CD5F4A7E174 /* ExportSettingsTests.swift */; };
+		D128CE32FF1348A4240DD884 /* AudioExportMixer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7F706A5A3A27452E7DA7BA4 /* AudioExportMixer.swift */; };
 		D5C3FCDF3988F85E0C94505F /* CountdownOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2928734264E72A72F80AE896 /* CountdownOverlay.swift */; };
 		D62D25E5460ABBEEACFA8306 /* VideoFrameSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80F25CF8F73C55B828F04D1D /* VideoFrameSource.swift */; };
 		D8BAB36DAAE109A2E071CCD4 /* RecordingConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = A489595242AD1D109077FF03 /* RecordingConfig.swift */; };
@@ -184,6 +185,7 @@
 		B7C783F223A3DD9024482C6D /* RecordingToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingToolbarView.swift; sourceTree = "<group>"; };
 		B7DD9742A3AF9E995605D117 /* ClockWerkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockWerkApp.swift; sourceTree = "<group>"; };
 		C61EE7844CC3BB657C0D848D /* PlaybackController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackController.swift; sourceTree = "<group>"; };
+		C7F706A5A3A27452E7DA7BA4 /* AudioExportMixer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioExportMixer.swift; sourceTree = "<group>"; };
 		C896213F87A38F4A359D445C /* ScreenCaptureSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureSource.swift; sourceTree = "<group>"; };
 		CA8B5875076F8A1E9CB065F7 /* AVSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AVSyncTests.swift; sourceTree = "<group>"; };
 		CB1BAA509B7C4DB3AA85B10B /* BackgroundSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundSection.swift; sourceTree = "<group>"; };
@@ -232,6 +234,7 @@
 		3C2015FECFBB3CA5F0A157CB /* Export */ = {
 			isa = PBXGroup;
 			children = (
+				C7F706A5A3A27452E7DA7BA4 /* AudioExportMixer.swift */,
 				AF006D18741FFE04AEFDB903 /* ExportSettings.swift */,
 			);
 			path = Export;
@@ -612,6 +615,7 @@
 			files = (
 				90D8522DB35225C41E1D36C2 /* AppCoordinator.swift in Sources */,
 				E5F1C8BB1A4093766006731B /* AppDelegate.swift in Sources */,
+				D128CE32FF1348A4240DD884 /* AudioExportMixer.swift in Sources */,
 				07741FAF86ED6F71CEBD327C /* AudioFileWriter.swift in Sources */,
 				C99954892FCAE08047FEF4E1 /* AudioSection.swift in Sources */,
 				C61D450C6E2DF102535A6D45 /* BackgroundLibrary.swift in Sources */,
