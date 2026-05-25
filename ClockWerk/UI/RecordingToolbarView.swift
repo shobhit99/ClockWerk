@@ -161,53 +161,71 @@ struct RecordingToolbarView: View {
     // MARK: - Display Button
 
     private var displayButton: some View {
-        Menu {
-            if viewModel.displays.isEmpty {
-                Text("No displays found")
-            } else {
-                ForEach(viewModel.displays, id: \.displayID) { d in
-                    Button("Display \(d.displayID) — \(d.width)×\(d.height)") {
-                        viewModel.selectedDisplay = d
-                        viewModel.sourceMode = .display
+        VStack(spacing: 3) {
+            Menu {
+                if viewModel.displays.isEmpty {
+                    Text("No displays found")
+                } else {
+                    ForEach(viewModel.displays, id: \.displayID) { d in
+                        Button("Display \(d.displayID) — \(d.width)×\(d.height)") {
+                            viewModel.selectedDisplay = d
+                            viewModel.sourceMode = .display
+                        }
                     }
                 }
+            } label: {
+                Image(systemName: "display")
+                    .font(.system(size: 15))
+                    .imageScale(.large)
+                    .foregroundStyle(viewModel.sourceMode == .display ? Color.accentColor : Color.primary)
             }
-        } label: {
-            toolbarMenuLabel(
-                icon: "display",
-                label: "Display",
-                isSelected: viewModel.sourceMode == .display
-            )
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+
+            Text("Display")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
     }
 
     // MARK: - Window Button
 
     private var windowButton: some View {
-        Menu {
-            if viewModel.windows.isEmpty {
-                Text("No windows found")
-            } else {
-                ForEach(viewModel.windows, id: \.windowID) { w in
-                    Button("\(w.owningApplication?.applicationName ?? "?") — \(w.title ?? "?")") {
-                        viewModel.selectedWindow = w
-                        viewModel.sourceMode = .window
+        VStack(spacing: 3) {
+            Menu {
+                if viewModel.windows.isEmpty {
+                    Text("No windows found")
+                } else {
+                    ForEach(viewModel.windows, id: \.windowID) { w in
+                        Button("\(w.owningApplication?.applicationName ?? "?") — \(w.title ?? "?")") {
+                            viewModel.selectedWindow = w
+                            viewModel.sourceMode = .window
+                        }
                     }
                 }
+            } label: {
+                Image(systemName: "macwindow")
+                    .font(.system(size: 15))
+                    .imageScale(.large)
+                    .foregroundStyle(viewModel.sourceMode == .window ? Color.accentColor : Color.primary)
             }
-        } label: {
-            toolbarMenuLabel(
-                icon: "macwindow",
-                label: "Window",
-                isSelected: viewModel.sourceMode == .window
-            )
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+
+            Text("Window")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
     }
 
     // MARK: - Microphone Menu
@@ -222,71 +240,102 @@ struct RecordingToolbarView: View {
         }()
         let icon = viewModel.selectedMicUID == nil ? "mic.slash" : "mic"
 
-        return Menu {
-            Button("No microphone") {
-                viewModel.selectedMicUID = nil
-            }
-            if !viewModel.micDevices.isEmpty {
-                Divider()
-                ForEach(viewModel.micDevices, id: \.uniqueID) { d in
-                    Button(d.localizedName) {
-                        viewModel.selectedMicUID = d.uniqueID
+        return VStack(spacing: 3) {
+            Menu {
+                Button("No microphone") {
+                    viewModel.selectedMicUID = nil
+                }
+                if !viewModel.micDevices.isEmpty {
+                    Divider()
+                    ForEach(viewModel.micDevices, id: \.uniqueID) { d in
+                        Button(d.localizedName) {
+                            viewModel.selectedMicUID = d.uniqueID
+                        }
                     }
                 }
+            } label: {
+                Image(systemName: icon)
+                    .font(.system(size: 15))
+                    .imageScale(.large)
             }
-        } label: {
-            toolbarMenuLabel(icon: icon, label: selectedName, isSelected: false)
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+
+            Text(selectedName)
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
     }
 
     // MARK: - System Audio Menu
 
     private var systemAudioMenu: some View {
-        Menu {
-            Button {
-                viewModel.systemAudioMode = .allApps
-            } label: {
-                HStack {
-                    if viewModel.systemAudioMode == .allApps {
-                        Image(systemName: "checkmark")
+        let icon = viewModel.systemAudioMode == .off ? "speaker.slash" : "speaker.wave.2"
+        let label: String = {
+            switch viewModel.systemAudioMode {
+            case .allApps: return "System audio"
+            case .selectedApps: return "System: selected"
+            case .off: return "No system audio"
+            }
+        }()
+
+        return VStack(spacing: 3) {
+            Menu {
+                Button {
+                    viewModel.systemAudioMode = .allApps
+                } label: {
+                    HStack {
+                        if viewModel.systemAudioMode == .allApps {
+                            Image(systemName: "checkmark")
+                        }
+                        Text("Record system audio from all apps")
                     }
-                    Text("Record system audio from all apps")
                 }
-            }
-            Button {
-                // Phase 7 — disabled
-            } label: {
-                Text("Record system audio from selected apps")
-            }
-            .disabled(true)
-            .help("Phase 7")
-            Button {
-                viewModel.systemAudioMode = .off
-            } label: {
-                HStack {
-                    if viewModel.systemAudioMode == .off {
-                        Image(systemName: "checkmark")
+                Button {
+                    // Phase 7 — disabled
+                } label: {
+                    Text("Record system audio from selected apps")
+                }
+                .disabled(true)
+                .help("Phase 7")
+                Button {
+                    viewModel.systemAudioMode = .off
+                } label: {
+                    HStack {
+                        if viewModel.systemAudioMode == .off {
+                            Image(systemName: "checkmark")
+                        }
+                        Text("Don't record system audio")
                     }
-                    Text("Don't record system audio")
+                }
+            } label: {
+                HStack(spacing: 2) {
+                    Image(systemName: icon)
+                        .font(.system(size: 15))
+                        .imageScale(.large)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 8, weight: .medium))
+                        .imageScale(.small)
+                        .offset(y: 1)
                 }
             }
-        } label: {
-            let icon = viewModel.systemAudioMode == .off ? "speaker.slash" : "speaker.wave.2"
-            let label: String = {
-                switch viewModel.systemAudioMode {
-                case .allApps: return "Record system audio"
-                case .selectedApps: return "System audio: selected"
-                case .off: return "No system audio"
-                }
-            }()
-            toolbarMenuLabel(icon: icon, label: label, isSelected: false, showsCaret: true)
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+
+            Text(label)
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
     }
 
     // MARK: - Gear Menu
@@ -316,7 +365,8 @@ struct RecordingToolbarView: View {
         } label: {
             toolbarMenuLabel(icon: "gearshape", label: "", isSelected: false, showsCaret: true)
         }
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
     }
