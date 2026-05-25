@@ -108,12 +108,12 @@ struct RecordingToolbarView: View {
 
             divider
 
-            // Camera (disabled)
+            // Camera (disabled, icon-only)
             ToolbarButton(
                 icon: "video.slash",
-                label: "No camera",
+                label: "",
                 enabled: false,
-                help: "Webcam in Phase 6",
+                help: "No camera (webcam in Phase 6)",
                 action: {}
             )
 
