@@ -35,6 +35,7 @@ final class AppCoordinator: ObservableObject {
     private var startDate: Date?
     private var pendingWriter: BundleWriter?
     private var pendingBundleURL: URL?
+    private var openEditors: [EditorWindowController] = []
 
     lazy var toolbar = RecordingToolbarController(coordinator: self)
     let recentsWindow = RecentsWindowController()
@@ -163,6 +164,19 @@ final class AppCoordinator: ObservableObject {
             let durationMs = Int(elapsed * 1000)
             _ = try await writer.finalize(durationMs: durationMs)
             recents.add(bundleURL)
+            do {
+                let (recording, project) = try BundleReader.load(bundleURL)
+                let editor = try EditorWindowController(recording: recording, project: project)
+                editor.onClose = { [weak self, weak editor] in
+                    guard let self = self, let editor = editor else { return }
+                    self.openEditors.removeAll { $0 === editor }
+                }
+                editor.show()
+                openEditors.append(editor)
+            } catch {
+                Self.logger.error("could not open editor for new bundle: \(String(describing: error), privacy: .public)")
+                lastError = "Couldn't open editor: \(error.localizedDescription)"
+            }
         } catch {
             Self.logger.error("finalize failed: \(String(describing: error), privacy: .public)")
             lastError = String(describing: error)
