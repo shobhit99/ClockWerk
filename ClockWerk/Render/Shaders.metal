@@ -69,8 +69,12 @@ fragment float4 video_fragment(
     texture2d<float> videoTex [[texture(0)]],
     sampler s [[sampler(0)]]
 ) {
-    // Pixel coordinate in viewport space (Y-down)
-    float2 fragPixel = float2(in.uv.x, 1.0 - in.uv.y) * u.viewportSize;
+    // Pixel coordinate in viewport space (Y-down).
+    // in.uv is already Y-down (0,0 top-left → 1,1 bottom-right) from the fullscreen-
+    // triangle vertex setup. videoRectOrigin (computed in Swift) is also Y-down, and
+    // a CVPixelBuffer-backed MTLTexture samples with (0,0) at the top of the image.
+    // No Y flip needed — flipping it inverts the texture sampling vertically.
+    float2 fragPixel = in.uv * u.viewportSize;
 
     // Video rect center + half-size
     float2 center = u.videoRectOrigin + u.videoRectSize * 0.5;
