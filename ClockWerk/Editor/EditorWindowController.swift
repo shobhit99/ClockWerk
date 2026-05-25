@@ -31,6 +31,7 @@ final class EditorWindowController {
             let view = EditorView(viewModel: viewModel)
             w.contentView = NSHostingView(rootView: view)
             let delegate = WindowDelegate { [weak self] in
+                self?.viewModel.saveImmediately()
                 self?.window = nil
                 self?.windowDelegate = nil
                 self?.onClose?()
