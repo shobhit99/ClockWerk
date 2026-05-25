@@ -14,9 +14,10 @@ final class RecordingToolbarController {
 
     func show() {
         if panel == nil {
+            let initialSize = NSSize(width: 760, height: 72)
             let p = NSPanel(
-                contentRect: NSRect(x: 0, y: 0, width: 720, height: 56),
-                styleMask: [.nonactivatingPanel, .borderless, .resizable],
+                contentRect: NSRect(origin: .zero, size: initialSize),
+                styleMask: [.nonactivatingPanel, .borderless],
                 backing: .buffered,
                 defer: false
             )
@@ -32,20 +33,28 @@ final class RecordingToolbarController {
 
             let toolbarView = RecordingToolbarView(viewModel: viewModel, coordinator: coordinator)
             let host = NSHostingView(rootView: toolbarView)
-            host.translatesAutoresizingMaskIntoConstraints = false
+            host.autoresizingMask = [.width, .height]
+            host.frame = NSRect(origin: .zero, size: initialSize)
             p.contentView = host
+
+            // Force a layout pass so we can read the natural size
+            host.layoutSubtreeIfNeeded()
+            let natural = host.fittingSize
+            let w = max(natural.width, initialSize.width)
+            let h = max(natural.height, initialSize.height)
 
             // Position near top-center of main screen
             if let screen = NSScreen.main {
                 let f = screen.visibleFrame
-                let fitting = host.fittingSize
-                let w = max(fitting.width, 640)
-                let h = fitting.height > 0 ? fitting.height : 72
                 let x = f.midX - w / 2
-                let y = f.maxY - 80
+                let y = f.maxY - 24 - h
                 p.setFrame(NSRect(x: x, y: y, width: w, height: h), display: true)
+            } else {
+                p.setContentSize(NSSize(width: w, height: h))
             }
-            p.orderFront(nil)
+
+            p.orderFrontRegardless()
+            NSApp.activate(ignoringOtherApps: true)
             panel = p
         }
         Task { await viewModel.refresh() }
