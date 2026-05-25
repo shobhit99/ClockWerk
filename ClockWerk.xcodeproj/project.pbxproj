@@ -44,6 +44,7 @@
 		95EBDE9205AE19C71920278A /* BundleReaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26D9B66BF68EA3306026F1DF /* BundleReaderTests.swift */; };
 		96B4F206F220D91A7FC0C6D0 /* MetadataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA37F5B3E9900BA49DACC218 /* MetadataTests.swift */; };
 		A2E532429734FCFC931242E2 /* RecentItemsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2133B33A355FF0DA306E91FB /* RecentItemsStoreTests.swift */; };
+		A2FE24F2D88940D983E3561D /* FakeVideoFrameProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37B247B546B99BE267B4FB2C /* FakeVideoFrameProvider.swift */; };
 		A93B1F9010B7C775E31EA73B /* PermissionsCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C76CCA7DC88604968604A4A /* PermissionsCoordinatorTests.swift */; };
 		B44BE9A76E7E2662329875E1 /* MockCaptureSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD2A07FD146B767FED28A12 /* MockCaptureSource.swift */; };
 		B466A6E82D5F846A0C32E0D3 /* BackgroundLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D7A3B833500B5E0EE390708 /* BackgroundLibraryTests.swift */; };
@@ -64,6 +65,7 @@
 		E5F1C8BB1A4093766006731B /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C7BA6EC42DF5C3E25D3F1D0 /* AppDelegate.swift */; };
 		E72D94040598BE80CEDD8735 /* MovieWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779365D5C658F00F4460C024 /* MovieWriter.swift */; };
 		E824974B6FAB6BCA160E3382 /* PlaybackControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8345A65E84BDE48C038D5506 /* PlaybackControllerTests.swift */; };
+		E843AD5A4B199479CED23534 /* VideoFrameProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DCBBB0D9A48802487141D70 /* VideoFrameProviding.swift */; };
 		F3FD73E4BEAF21792C21CCCC /* RecordingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D228D42FFAAA09E3D2EDFB86 /* RecordingSession.swift */; };
 		F4B30F3825E0F46FE01BD357 /* FakeMouseEventTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBA6C589B2D94FF331A31B63 /* FakeMouseEventTap.swift */; };
 		FF9CC0FD9D91C5E5C25398DC /* MouseEventTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F8E1A7C7C8F2FF54ECD8C0C /* MouseEventTap.swift */; };
@@ -108,11 +110,13 @@
 		3263F2A02F67828C6979BCD8 /* ToolbarButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarButton.swift; sourceTree = "<group>"; };
 		3265B5FC80ADCAF6AA240188 /* BundleWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundleWriter.swift; sourceTree = "<group>"; };
 		327E8C2894D22F1A970165E9 /* PlaybackClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackClock.swift; sourceTree = "<group>"; };
+		37B247B546B99BE267B4FB2C /* FakeVideoFrameProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeVideoFrameProvider.swift; sourceTree = "<group>"; };
 		3D2B3BD91A6D82820F02CDD6 /* Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Metadata.swift; sourceTree = "<group>"; };
 		407D82620B9F90AB699E691F /* BundleReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundleReader.swift; sourceTree = "<group>"; };
 		4716D44813B8F455C3DDA2EA /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
 		476C1DF8B1770DA8331EB285 /* ClockWerk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClockWerk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		492B7A4AAA9345652C785ED4 /* SourceLocalFailureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceLocalFailureTests.swift; sourceTree = "<group>"; };
+		4DCBBB0D9A48802487141D70 /* VideoFrameProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoFrameProviding.swift; sourceTree = "<group>"; };
 		4FA8507017304ABAB99231B6 /* FakeMovieWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeMovieWriter.swift; sourceTree = "<group>"; };
 		542AEBE96D12BBEB2332C2EC /* EditsWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditsWriter.swift; sourceTree = "<group>"; };
 		55289087C6B60362C7684AEE /* BundleFixtureBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundleFixtureBuilder.swift; sourceTree = "<group>"; };
@@ -171,6 +175,7 @@
 			children = (
 				327E8C2894D22F1A970165E9 /* PlaybackClock.swift */,
 				C61EE7844CC3BB657C0D848D /* PlaybackController.swift */,
+				4DCBBB0D9A48802487141D70 /* VideoFrameProviding.swift */,
 			);
 			path = Playback;
 			sourceTree = "<group>";
@@ -235,6 +240,7 @@
 				AC81F32EA15D9E6E72D6EF03 /* FakeAudioFileWriter.swift */,
 				EBA6C589B2D94FF331A31B63 /* FakeMouseEventTap.swift */,
 				4FA8507017304ABAB99231B6 /* FakeMovieWriter.swift */,
+				37B247B546B99BE267B4FB2C /* FakeVideoFrameProvider.swift */,
 				31102FC4F255DA15E30E8EDF /* ManualPlaybackClock.swift */,
 				9BD2A07FD146B767FED28A12 /* MockCaptureSource.swift */,
 			);
@@ -487,6 +493,7 @@
 				B472928589041ADDEF59FD2F /* FakeAudioFileWriter.swift in Sources */,
 				F4B30F3825E0F46FE01BD357 /* FakeMouseEventTap.swift in Sources */,
 				2D7FC9907C2979015CAE85E4 /* FakeMovieWriter.swift in Sources */,
+				A2FE24F2D88940D983E3561D /* FakeVideoFrameProvider.swift in Sources */,
 				5A5B2064BC0BDCDCEA44DD91 /* HotkeyManagerTests.swift in Sources */,
 				55E82577F0C022A641F3820F /* ManualPlaybackClock.swift in Sources */,
 				96B4F206F220D91A7FC0C6D0 /* MetadataTests.swift in Sources */,
@@ -540,6 +547,7 @@
 				57E3EADB4D83963C3AF2B1DC /* RecordingToolbarView.swift in Sources */,
 				24D3B8DC8FCA764B9FFAA445 /* ScreenCaptureSource.swift in Sources */,
 				1BC32B1228FBFBD4ECD0C15B /* ToolbarButton.swift in Sources */,
+				E843AD5A4B199479CED23534 /* VideoFrameProviding.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
