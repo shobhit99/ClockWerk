@@ -9,31 +9,61 @@ extension CVBuffer: @unchecked Sendable {}
 
 @MainActor
 struct EditorView: View {
-    let recording: Recording
-    let project: Project
-    let resources: RenderResources
-    let compositor: Compositor
-    @ObservedObject var playback: PlaybackController
-    let frameSource: VideoFrameSource
-
+    @ObservedObject var viewModel: EditorViewModel
     @State private var currentFrame: CVPixelBuffer?
 
     var body: some View {
-        ZStack {
-            Color.black
-            MetalPreviewView(device: resources.device) { texture, drawableSize in
-                let canvas = Canvas.build(from: project, recording: recording, videoFrame: currentFrame)
-                compositor.render(canvas, time: playback.currentTime, into: texture)
+        VStack(spacing: 0) {
+            // Title bar
+            HStack {
+                Text(viewModel.recording.bundleURL.deletingPathExtension().lastPathComponent)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Export") { /* Plan 2.D */ }
+                    .disabled(true)
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(Color(NSColor.windowBackgroundColor))
+
+            Divider()
+
+            // Main: preview + inspector
+            HStack(spacing: 0) {
+                ZStack {
+                    Color.black
+                    MetalPreviewView(device: viewModel.resources.device) { [viewModel, currentFrame] texture, drawableSize in
+                        let canvas = Canvas.build(from: viewModel.project, recording: viewModel.recording, videoFrame: currentFrame)
+                        viewModel.compositor.render(canvas, time: viewModel.playback.currentTime, into: texture)
+                    }
+                }
+                .frame(minWidth: 600, minHeight: 360)
+
+                Divider()
+
+                InspectorView(viewModel: viewModel)
+                    .frame(width: 280)
+            }
+
+            Divider()
+
+            // Transport + timeline
+            VStack(spacing: 0) {
+                TransportControls(playback: viewModel.playback)
+                    .padding(.vertical, 8)
+                TimelineView(viewModel: viewModel)
+                    .frame(height: 56)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+            }
+            .background(Color(NSColor.windowBackgroundColor))
         }
-        .frame(minWidth: 800, minHeight: 480)
-        .task(id: playback.currentTime) {
+        .frame(minWidth: 980, minHeight: 600)
+        .task(id: viewModel.playback.currentTime) {
             do {
-                let frame = try await frameSource.frame(at: playback.currentTime)
-                currentFrame = frame
-            } catch {
-                // ignore; keep last good frame
-            }
+                currentFrame = try await viewModel.frameSource.frame(at: viewModel.playback.currentTime)
+            } catch { }
         }
     }
 }
