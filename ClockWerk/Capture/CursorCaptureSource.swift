@@ -1,6 +1,7 @@
 import Foundation
 import CoreMedia
 import os
+import ApplicationServices
 
 actor CursorCaptureSource: CaptureSource {
     static let logger = Logger(subsystem: "com.shobhit.clockwerk", category: "cursor")
@@ -24,9 +25,11 @@ actor CursorCaptureSource: CaptureSource {
     }
 
     func prepare() async throws {
-        // Verify we can create the tap; permission errors throw here.
-        try await tap.start()
-        await tap.stop() // close again until start() is called for real
+        // Validate Accessibility permission without touching the tap.
+        // The tap's one-shot AsyncStream means we can't safely start/stop it during prepare.
+        guard AXIsProcessTrusted() else {
+            throw CaptureError.permissionDenied("Accessibility")
+        }
     }
 
     func start(at hostTime: CMTime) async throws {
