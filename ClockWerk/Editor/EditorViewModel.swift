@@ -20,6 +20,54 @@ final class EditorViewModel: ObservableObject {
     private let debounceSeconds: TimeInterval
     private var saveTask: Task<Void, Never>?
 
+    // MARK: - Export
+
+    enum ExportPhase: Equatable {
+        case idle
+        case inProgress(Double)
+        case done(URL)
+        case failed(String)
+    }
+
+    @Published var exportPhase: ExportPhase = .idle
+    private var exportTask: Task<Void, Never>?
+
+    func startExport(settings: ExportSettings) {
+        guard exportTask == nil else { return }
+        exportPhase = .inProgress(0)
+        let project = self.project
+        let recording = self.recording
+        let resources = self.resources
+        let compositor = self.compositor
+        exportTask = Task { @MainActor [weak self] in
+            guard let self = self else { return }
+            do {
+                let url = try await ExportPipeline.export(
+                    project: project,
+                    recording: recording,
+                    settings: settings,
+                    resources: resources,
+                    compositor: compositor,
+                    progress: { @MainActor [weak self] p in
+                        self?.exportPhase = .inProgress(p)
+                    }
+                )
+                self.exportPhase = .done(url)
+                self.exportTask = nil
+            } catch ExportPipeline.ExportError.cancelled {
+                self.exportPhase = .idle
+                self.exportTask = nil
+            } catch {
+                self.exportPhase = .failed(error.localizedDescription)
+                self.exportTask = nil
+            }
+        }
+    }
+
+    func cancelExport() {
+        exportTask?.cancel()
+    }
+
     init(recording: Recording, project: Project, debounceSeconds: TimeInterval = 1.0) throws {
         self.recording = recording
         self.project = project
@@ -66,5 +114,6 @@ final class EditorViewModel: ObservableObject {
 
     deinit {
         saveTask?.cancel()
+        exportTask?.cancel()
     }
 }

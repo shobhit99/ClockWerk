@@ -14,6 +14,7 @@ struct EditorView: View {
     @State private var currentFrame: CVPixelBuffer?
     @State private var isFetchingFrame: Bool = false
     @State private var lastFetchedTime: CMTime = .invalid
+    @State private var showingExportSheet = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -23,8 +24,7 @@ struct EditorView: View {
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Export") { /* Plan 2.D */ }
-                    .disabled(true)
+                Button("Export") { showingExportSheet = true }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
@@ -61,6 +61,9 @@ struct EditorView: View {
                     .padding(.bottom, 12)
             }
             .background(Color(NSColor.windowBackgroundColor))
+        }
+        .sheet(isPresented: $showingExportSheet) {
+            ExportSheet(viewModel: viewModel)
         }
         .frame(minWidth: 980, minHeight: 600)
         .onChange(of: playback.currentTime) { _, newTime in
