@@ -31,3 +31,82 @@ enum MovieWriterError: Error {
     case failedToStart(underlying: Error?)
     case finalizeFailed(underlying: Error?)
 }
+
+actor AVAssetWriterMovieWriter: MovieWriter {
+    private let outputURL: URL
+    private var writer: AVAssetWriter?
+    private var inputs: [MovieWriterTrack: AVAssetWriterInput] = [:]
+    private var finished: Set<MovieWriterTrack> = []
+    private var didStart = false
+
+    init(outputURL: URL) {
+        self.outputURL = outputURL
+    }
+
+    func start(videoSettings: [String: any Sendable], audioSettings: [String: any Sendable]) async throws {
+        precondition(!didStart, "AVAssetWriterMovieWriter.start called twice")
+        didStart = true
+
+        try? FileManager.default.removeItem(at: outputURL)
+
+        let writer: AVAssetWriter
+        do {
+            writer = try AVAssetWriter(outputURL: outputURL, fileType: .mov)
+        } catch {
+            throw MovieWriterError.failedToStart(underlying: error)
+        }
+        writer.shouldOptimizeForNetworkUse = false
+        writer.movieTimeScale = 600
+
+        // Cast at the AVFoundation boundary — AVAssetWriterInput expects [String: Any]
+        let v = videoSettings as [String: Any]
+        let a = audioSettings as [String: Any]
+
+        let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: v)
+        videoInput.expectsMediaDataInRealTime = true
+
+        let micInput = AVAssetWriterInput(mediaType: .audio, outputSettings: a)
+        micInput.expectsMediaDataInRealTime = true
+
+        let sysInput = AVAssetWriterInput(mediaType: .audio, outputSettings: a)
+        sysInput.expectsMediaDataInRealTime = true
+
+        if writer.canAdd(videoInput) { writer.add(videoInput) }
+        if writer.canAdd(micInput)   { writer.add(micInput) }
+        if writer.canAdd(sysInput)   { writer.add(sysInput) }
+
+        inputs = [.video: videoInput, .mic: micInput, .systemAudio: sysInput]
+
+        guard writer.startWriting() else {
+            throw MovieWriterError.failedToStart(underlying: writer.error)
+        }
+        self.writer = writer
+    }
+
+    func startSession(atSourceTime time: CMTime) async {
+        writer?.startSession(atSourceTime: time)
+    }
+
+    func append(_ buffer: CMSampleBuffer, to track: MovieWriterTrack) async -> Bool {
+        guard let input = inputs[track], input.isReadyForMoreMediaData else { return false }
+        guard !finished.contains(track) else { return false }
+        return input.append(buffer)
+    }
+
+    func finish(track: MovieWriterTrack) async {
+        guard !finished.contains(track) else { return }
+        finished.insert(track)
+        inputs[track]?.markAsFinished()
+    }
+
+    func finalize() async throws -> URL {
+        guard let writer = writer else {
+            throw MovieWriterError.finalizeFailed(underlying: nil)
+        }
+        await writer.finishWriting()
+        if writer.status == .failed {
+            throw MovieWriterError.finalizeFailed(underlying: writer.error)
+        }
+        return outputURL
+    }
+}
