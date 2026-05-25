@@ -36,6 +36,9 @@ final class AppCoordinator: ObservableObject {
     private var pendingWriter: BundleWriter?
     private var pendingBundleURL: URL?
 
+    lazy var toolbar = RecordingToolbarController(coordinator: self)
+    let recentsWindow = RecentsWindowController()
+
     init() { }
 
     func start(config: RecordingConfig) async {
@@ -173,60 +176,6 @@ final class AppCoordinator: ObservableObject {
                 throw CaptureError.windowDisappeared
             }
             return .window(w)
-        }
-    }
-}
-
-struct ContentView: View {
-    @StateObject private var coordinator = AppCoordinator()
-    @State private var showingPermissions = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            permissionsBannerIfNeeded
-            SourcePickerView { config in
-                Task { await coordinator.start(config: config) }
-            }
-            .disabled(coordinator.phase != .picking)
-            Divider()
-            RecentRecordingsView(store: coordinator.recents)
-        }
-        .frame(minWidth: 540, minHeight: 540)
-        .sheet(isPresented: $showingPermissions) {
-            PermissionsView(coordinator: coordinator.permissions) {
-                showingPermissions = false
-            }
-        }
-        .task {
-            if coordinator.permissions.overallStatus == .blocked {
-                showingPermissions = true
-            }
-        }
-        .alert("Error", isPresented: Binding(
-            get: { coordinator.lastError != nil },
-            set: { if !$0 { coordinator.lastError = nil } }
-        ), actions: {
-            Button("OK") { coordinator.lastError = nil }
-        }, message: {
-            Text(coordinator.lastError ?? "")
-        })
-    }
-
-    @ViewBuilder
-    private var permissionsBannerIfNeeded: some View {
-        if coordinator.permissions.overallStatus != .ready {
-            HStack {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                Text(coordinator.permissions.overallStatus == .blocked
-                    ? "Required permissions missing"
-                    : "Some optional permissions are missing")
-                    .font(.subheadline)
-                Spacer()
-                Button("Review") { showingPermissions = true }
-                    .controlSize(.small)
-            }
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            .background(.regularMaterial)
         }
     }
 }
