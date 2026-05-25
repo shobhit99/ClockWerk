@@ -9,7 +9,7 @@ final class EndToEndRecordingTests: XCTestCase {
     func test_recordsTwoSecondsAndProducesPlayableMov() async throws {
         try XCTSkipUnless(CGPreflightScreenCaptureAccess(), "Screen Recording permission required")
 
-        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("E2E-\(UUID()).screenstudio")
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("E2E-\(UUID()).clockwerk")
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)

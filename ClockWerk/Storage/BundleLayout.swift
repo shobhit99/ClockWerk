@@ -2,8 +2,8 @@ import Foundation
 import UniformTypeIdentifiers
 
 enum BundleLayout {
-    static let utiIdentifier = "com.shobhit.clockwerk.screenstudio"
-    static let fileExtension = "screenstudio"
+    static let utiIdentifier = "com.shobhit.clockwerk.recording"
+    static let fileExtension = "clockwerk"
     static let movieFilename = "recording.mov"
     static let micAudioFilename = "mic.m4a"
     static let systemAudioFilename = "system.m4a"

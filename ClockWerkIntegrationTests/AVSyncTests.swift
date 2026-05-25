@@ -9,7 +9,7 @@ final class AVSyncTests: XCTestCase {
     func test_systemAudioSyncsToVideoStart() async throws {
         try XCTSkipUnless(CGPreflightScreenCaptureAccess(), "Screen Recording permission required")
 
-        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("Sync-\(UUID()).screenstudio")
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("Sync-\(UUID()).clockwerk")
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)

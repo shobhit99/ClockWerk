@@ -39,23 +39,23 @@ targets:
         NSCameraUsageDescription: "ClockWerk uses the camera for webcam overlays in recordings."
         NSMicrophoneUsageDescription: "ClockWerk records audio from the microphone you choose."
         UTExportedTypeDeclarations:
-          - UTTypeIdentifier: com.shobhit.clockwerk.screenstudio
+          - UTTypeIdentifier: com.shobhit.clockwerk.recording
             UTTypeDescription: ClockWerk Recording
             UTTypeConformsTo:
               - com.apple.package
               - public.composite-content
             UTTypeTagSpecification:
               public.filename-extension:
-                - screenstudio
+                - clockwerk
             UTTypeIconFile: AppIcon
         CFBundleDocumentTypes:
           - CFBundleTypeName: ClockWerk Recording
             CFBundleTypeRole: Editor
             LSHandlerRank: Owner
             LSItemContentTypes:
-              - com.shobhit.clockwerk.screenstudio
+              - com.shobhit.clockwerk.recording
             CFBundleTypeExtensions:
-              - screenstudio
+              - clockwerk
     entitlements:
       path: ClockWerk/App/ClockWerk.entitlements
       properties:

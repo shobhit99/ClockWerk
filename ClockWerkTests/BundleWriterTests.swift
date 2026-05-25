@@ -18,7 +18,7 @@ final class BundleWriterTests: XCTestCase {
     }
 
     func test_finalizeWritesMetadataAndCursorFiles() async throws {
-        let bundleURL = tmpDir.appendingPathComponent("R.screenstudio")
+        let bundleURL = tmpDir.appendingPathComponent("R.clockwerk")
         let fake = FakeMovieWriter(outputURL: BundleLayout.movie(in: bundleURL))
         let fakeMic = FakeAudioFileWriter()
         let fakeSys = FakeAudioFileWriter()
@@ -59,7 +59,7 @@ final class BundleWriterTests: XCTestCase {
     }
 
     func test_appendVideoForwardsToMovieWriter() async throws {
-        let bundleURL = tmpDir.appendingPathComponent("R.screenstudio")
+        let bundleURL = tmpDir.appendingPathComponent("R.clockwerk")
         let fake = FakeMovieWriter(outputURL: BundleLayout.movie(in: bundleURL))
         let writer = BundleWriter(
             bundleURL: bundleURL,
@@ -82,7 +82,7 @@ final class BundleWriterTests: XCTestCase {
     }
 
     func test_appendVideoCountsDropsWhenWriterRefuses() async throws {
-        let bundleURL = tmpDir.appendingPathComponent("R.screenstudio")
+        let bundleURL = tmpDir.appendingPathComponent("R.clockwerk")
         let fake = FakeMovieWriter(outputURL: BundleLayout.movie(in: bundleURL))
         await fake.setNextAppendReturns(false)
 
@@ -112,7 +112,7 @@ final class BundleWriterTests: XCTestCase {
     // MARK: - Audio routing tests
 
     func test_audioWritersAreStartedOnBundleWriterStart() async throws {
-        let bundleURL = tmpDir.appendingPathComponent("R.screenstudio")
+        let bundleURL = tmpDir.appendingPathComponent("R.clockwerk")
         let fakeMic = FakeAudioFileWriter()
         let fakeSys = FakeAudioFileWriter()
         let writer = BundleWriter(
@@ -134,7 +134,7 @@ final class BundleWriterTests: XCTestCase {
     }
 
     func test_appendMicRouteToAudioWriter_notMovieWriter() async throws {
-        let bundleURL = tmpDir.appendingPathComponent("R.screenstudio")
+        let bundleURL = tmpDir.appendingPathComponent("R.clockwerk")
         let fakeMovie = FakeMovieWriter(outputURL: BundleLayout.movie(in: bundleURL))
         let fakeMic = FakeAudioFileWriter()
         let fakeSys = FakeAudioFileWriter()
@@ -168,7 +168,7 @@ final class BundleWriterTests: XCTestCase {
     }
 
     func test_appendSystemAudioRouteToAudioWriter_notMovieWriter() async throws {
-        let bundleURL = tmpDir.appendingPathComponent("R.screenstudio")
+        let bundleURL = tmpDir.appendingPathComponent("R.clockwerk")
         let fakeMovie = FakeMovieWriter(outputURL: BundleLayout.movie(in: bundleURL))
         let fakeMic = FakeAudioFileWriter()
         let fakeSys = FakeAudioFileWriter()
@@ -201,7 +201,7 @@ final class BundleWriterTests: XCTestCase {
     }
 
     func test_audioWritersAreFinalizedOnBundleWriterFinalize() async throws {
-        let bundleURL = tmpDir.appendingPathComponent("R.screenstudio")
+        let bundleURL = tmpDir.appendingPathComponent("R.clockwerk")
         let fakeMic = FakeAudioFileWriter()
         let fakeSys = FakeAudioFileWriter()
         let writer = BundleWriter(
@@ -223,7 +223,7 @@ final class BundleWriterTests: XCTestCase {
     }
 
     func test_metadataReflectsAudioFilesPresent() async throws {
-        let bundleURL = tmpDir.appendingPathComponent("R.screenstudio")
+        let bundleURL = tmpDir.appendingPathComponent("R.clockwerk")
         let fakeMic = FakeAudioFileWriter()
         await fakeMic.setFinalizeResult(.written(URL(fileURLWithPath: "/tmp/mic.m4a")))
         let fakeSys = FakeAudioFileWriter()
@@ -248,7 +248,7 @@ final class BundleWriterTests: XCTestCase {
     }
 
     func test_droppedMicBuffersCountedWhenAudioWriterRefuses() async throws {
-        let bundleURL = tmpDir.appendingPathComponent("R.screenstudio")
+        let bundleURL = tmpDir.appendingPathComponent("R.clockwerk")
         let fakeMic = FakeAudioFileWriter()
         await fakeMic.setNextAppendReturns(false)
         let writer = BundleWriter(

@@ -15,7 +15,7 @@ actor MinimalMovieWriter: MovieWriter {
 @MainActor
 final class SourceLocalFailureTests: XCTestCase {
     func test_micDisconnectIsRecordedInMetadata() async throws {
-        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("SLF-\(UUID()).screenstudio")
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("SLF-\(UUID()).clockwerk")
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let fake = MinimalMovieWriter(outputURL: BundleLayout.movie(in: tmp))
@@ -36,7 +36,7 @@ final class SourceLocalFailureTests: XCTestCase {
     }
 
     func test_cursorTapDisabledIsCounted() async throws {
-        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("CT-\(UUID()).screenstudio")
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("CT-\(UUID()).clockwerk")
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let fake = MinimalMovieWriter(outputURL: BundleLayout.movie(in: tmp))

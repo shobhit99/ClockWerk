@@ -30,7 +30,7 @@ actor SlowFakeMovieWriter: MovieWriter {
 @MainActor
 final class BackpressureTests: XCTestCase {
     func test_writerDropsAreCountedAndExposedInDiagnostics() async throws {
-        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("BP-\(UUID()).screenstudio")
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("BP-\(UUID()).clockwerk")
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let slow = SlowFakeMovieWriter(sleepNanos: 0)

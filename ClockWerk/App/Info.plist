@@ -11,7 +11,7 @@
 		<dict>
 			<key>CFBundleTypeExtensions</key>
 			<array>
-				<string>screenstudio</string>
+				<string>clockwerk</string>
 			</array>
 			<key>CFBundleTypeName</key>
 			<string>ClockWerk Recording</string>
@@ -21,7 +21,7 @@
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>com.shobhit.clockwerk.screenstudio</string>
+				<string>com.shobhit.clockwerk.recording</string>
 			</array>
 		</dict>
 	</array>
@@ -62,12 +62,12 @@
 			<key>UTTypeIconFile</key>
 			<string>AppIcon</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.shobhit.clockwerk.screenstudio</string>
+			<string>com.shobhit.clockwerk.recording</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
 				<array>
-					<string>screenstudio</string>
+					<string>clockwerk</string>
 				</array>
 			</dict>
 		</dict>
