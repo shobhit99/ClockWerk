@@ -15,6 +15,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.regular)
         Logger.app.info("ClockWerk launched, version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?", privacy: .public)")
 
+        // "File ▸ Open Recording…" is wired in ClockWerkApp.swift via SwiftUI's
+        // .commands modifier — AppKit-side menu insertion got clobbered by SwiftUI's
+        // own menu builder.
         coordinator.toolbar.show()
     }
 

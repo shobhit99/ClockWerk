@@ -188,6 +188,49 @@ final class AppCoordinator: ObservableObject {
         phase = .picking
     }
 
+    // MARK: - Open existing recording
+
+    /// Show an open panel filtered to .clockwerk bundles, then open the chosen
+    /// one in the editor (same path as post-recording open).
+    func showOpenRecordingPanel() {
+        let panel = NSOpenPanel()
+        panel.title = "Open Recording"
+        panel.message = "Choose a .clockwerk recording to open in the editor."
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        // .clockwerk is a directory bundle; treat it as a single item so the user
+        // selects the bundle rather than entering it. allowedFileTypes is the
+        // simplest filter (no Info.plist UTType registration required for v1).
+        panel.treatsFilePackagesAsDirectories = false
+        panel.allowedFileTypes = ["clockwerk"]
+        panel.begin { [weak self] response in
+            guard response == .OK, let url = panel.url else { return }
+            Task { @MainActor in
+                self?.openBundle(at: url)
+            }
+        }
+    }
+
+    /// Read a .clockwerk bundle and open it in a fresh editor window. Mirrors the
+    /// post-recording flow in `stopRequested()` so undo/save/preview all work.
+    func openBundle(at url: URL) {
+        do {
+            let (recording, project) = try BundleReader.load(url)
+            let editor = try EditorWindowController(recording: recording, project: project)
+            editor.onClose = { [weak self, weak editor] in
+                guard let self = self, let editor = editor else { return }
+                self.openEditors.removeAll { $0 === editor }
+            }
+            editor.show()
+            openEditors.append(editor)
+            recents.add(url)
+        } catch {
+            Self.logger.error("openBundle failed: \(String(describing: error), privacy: .public)")
+            lastError = "Couldn't open \(url.lastPathComponent): \(error.localizedDescription)"
+        }
+    }
+
     private func resolveScreenTarget(config: RecordingConfig) async throws -> ScreenCaptureSource.Target {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         switch config.source {
