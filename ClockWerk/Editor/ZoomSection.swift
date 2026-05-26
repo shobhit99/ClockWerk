@@ -26,12 +26,11 @@ struct ZoomSection: View {
     private var listView: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                // 4.C will replace this disabled stub with a working "Add Zoom at playhead"
-                // button. Leaving it as a non-functional placeholder keeps the inspector
-                // layout stable in the meantime.
-                Button("Add Zoom at playhead") { /* wired in Plan 4.C */ }
-                    .disabled(true)
-                    .controlSize(.small)
+                Button("Add Zoom at playhead") {
+                    viewModel.addZoomBlock(atPlayhead: viewModel.playback.currentTime)
+                }
+                .controlSize(.small)
+                .help("Insert a new zoom block at the current playhead position (Cmd-Z to undo).")
                 Spacer()
                 Button("Regenerate") {
                     viewModel.regenerateAutoZoomBlocks()
