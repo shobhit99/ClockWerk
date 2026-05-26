@@ -109,22 +109,28 @@ struct ZoomTrackRow: View {
                 RoundedRectangle(cornerRadius: 4)
                     .stroke(Color.white.opacity(isSelected ? 0.9 : 0.0), lineWidth: 1.5)
             )
-            .overlay(alignment: .leading) {
+            .overlay {
+                // Visible resize handles for the selected block. HStack ensures the
+                // left and right pills sit symmetrically; allowsHitTesting(false)
+                // forwards interactions to the underlying block (so the drag gesture
+                // still receives them, not the handle overlay).
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 1.5)
-                        .fill(Color.white.opacity(0.85))
-                        .frame(width: 3, height: Self.height - 10)
-                        .padding(.leading, 4)
+                    HStack {
+                        edgeHandle
+                        Spacer(minLength: 0)
+                        edgeHandle
+                    }
+                    .padding(.horizontal, 4)
+                    .allowsHitTesting(false)
                 }
             }
-            .overlay(alignment: .trailing) {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 1.5)
-                        .fill(Color.white.opacity(0.85))
-                        .frame(width: 3, height: Self.height - 10)
-                        .padding(.trailing, 4)
-                }
-            }
+    }
+
+    private var edgeHandle: some View {
+        RoundedRectangle(cornerRadius: 1.5)
+            .fill(Color.white.opacity(0.85))
+            .frame(width: 3, height: Self.height - 10)
+            .shadow(color: .black.opacity(0.35), radius: 1, y: 0)
     }
 
     private func fractionFor(_ time: CMTime, duration: Double) -> CGFloat {
