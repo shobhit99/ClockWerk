@@ -25,13 +25,16 @@ struct ZoomTrackRow: View {
                     .fill(Color.black.opacity(0.35))
                     .frame(height: Self.height)
 
-                // Zoom blocks
+                // Zoom blocks — tap to select
                 ForEach(viewModel.project.zoomBlocks) { block in
                     let blockFraction = fractionFor(block.startTime, duration: durationSeconds)
                     let blockWidth = max(0, (fractionFor(block.endTime, duration: durationSeconds) - blockFraction) * width)
                     blockRectangle(for: block)
                         .frame(width: blockWidth, height: Self.height)
                         .offset(x: blockFraction * width)
+                        .onTapGesture {
+                            viewModel.selectedZoomBlockID = block.id
+                        }
                 }
 
                 // Playhead
@@ -39,6 +42,12 @@ struct ZoomTrackRow: View {
                     .fill(Color.white.opacity(0.85))
                     .frame(width: 2, height: Self.height + 6)
                     .offset(x: playheadFraction * width)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                // Tap on bare track background deselects. SwiftUI delivers this only
+                // when no inner .onTapGesture above consumed the event.
+                viewModel.selectedZoomBlockID = nil
             }
         }
         .frame(height: Self.height)
