@@ -13,6 +13,18 @@ struct ZoomTrackRow: View {
     /// track without dominating it.
     static let height: CGFloat = 32
 
+    private enum DragMode {
+        case body
+        case leftEdge
+        case rightEdge
+    }
+
+    /// Per-block drag state. `nil` between drags. Captures (a) the block ID being
+    /// dragged, (b) whether we're moving the body or resizing an edge, and
+    /// (c) the original startTime/endTime so we can compute deltas without
+    /// accumulating floating-point drift.
+    @State private var activeDrag: (id: UUID, mode: DragMode, originalStart: CMTime, originalEnd: CMTime)?
+
     var body: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
@@ -25,7 +37,7 @@ struct ZoomTrackRow: View {
                     .fill(Color.black.opacity(0.35))
                     .frame(height: Self.height)
 
-                // Zoom blocks — tap to select
+                // Zoom blocks — tap to select, drag to move
                 ForEach(viewModel.project.zoomBlocks) { block in
                     let blockFraction = fractionFor(block.startTime, duration: durationSeconds)
                     let blockWidth = max(0, (fractionFor(block.endTime, duration: durationSeconds) - blockFraction) * width)
@@ -35,6 +47,7 @@ struct ZoomTrackRow: View {
                         .onTapGesture {
                             viewModel.selectedZoomBlockID = block.id
                         }
+                        .gesture(dragGesture(for: block, width: width, duration: durationSeconds))
                 }
 
                 // Playhead
@@ -70,5 +83,76 @@ struct ZoomTrackRow: View {
     private func fractionFor(_ time: CMTime, duration: Double) -> CGFloat {
         guard duration > 0 else { return 0 }
         return CGFloat(min(max(CMTimeGetSeconds(time) / duration, 0), 1))
+    }
+
+    /// Body-drag moves the block (preserving its duration). Edge resizing comes
+    /// in the next task; for now any drag is treated as a body move.
+    private func dragGesture(for block: ZoomBlock, width: CGFloat, duration: Double) -> some Gesture {
+        DragGesture(minimumDistance: 1, coordinateSpace: .local)
+            .onChanged { value in
+                if activeDrag == nil {
+                    activeDrag = (block.id, .body, block.startTime, block.endTime)
+                    viewModel.selectedZoomBlockID = block.id
+                    viewModel.beginMutation("Move Zoom")
+                }
+                guard let drag = activeDrag, drag.id == block.id else { return }
+                guard duration > 0, width > 0 else { return }
+                let deltaSeconds = Double(value.translation.width) * duration / Double(width)
+                applyDrag(drag: drag, deltaSeconds: deltaSeconds, duration: duration)
+            }
+            .onEnded { _ in
+                if activeDrag != nil {
+                    activeDrag = nil
+                    viewModel.endMutation()
+                }
+            }
+    }
+
+    /// Apply the current drag delta to `viewModel.project.zoomBlocks` for the block
+    /// referenced in `drag`. Pure mutation via `viewModel.change { ... }` so the
+    /// preview re-renders live and undo coalesces into one entry via the
+    /// surrounding beginMutation/endMutation.
+    private func applyDrag(
+        drag: (id: UUID, mode: DragMode, originalStart: CMTime, originalEnd: CMTime),
+        deltaSeconds: Double,
+        duration: Double
+    ) {
+        let timescale: CMTimeScale = 600
+        let deltaTime = CMTime(seconds: deltaSeconds, preferredTimescale: timescale)
+        let totalDur = CMTime(seconds: duration, preferredTimescale: timescale)
+        let minLength = CMTime(seconds: 0.5, preferredTimescale: timescale)
+
+        viewModel.change { project in
+            guard let idx = project.zoomBlocks.firstIndex(where: { $0.id == drag.id }) else { return }
+            var b = project.zoomBlocks[idx]
+            switch drag.mode {
+            case .body:
+                // Preserve duration; clamp the whole window to [0, totalDur].
+                let blockLen = CMTimeSubtract(drag.originalEnd, drag.originalStart)
+                var newStart = CMTimeAdd(drag.originalStart, deltaTime)
+                if newStart < .zero { newStart = .zero }
+                let maxStart = CMTimeSubtract(totalDur, blockLen)
+                if newStart > maxStart { newStart = maxStart }
+                b.startTime = newStart
+                b.endTime = CMTimeAdd(newStart, blockLen)
+            case .leftEdge:
+                // Resize from the left: clamp so endTime - newStart ≥ minLength
+                // and newStart ≥ 0.
+                var newStart = CMTimeAdd(drag.originalStart, deltaTime)
+                if newStart < .zero { newStart = .zero }
+                let maxStart = CMTimeSubtract(drag.originalEnd, minLength)
+                if newStart > maxStart { newStart = maxStart }
+                b.startTime = newStart
+            case .rightEdge:
+                // Resize from the right: clamp so newEnd - startTime ≥ minLength
+                // and newEnd ≤ totalDur.
+                var newEnd = CMTimeAdd(drag.originalEnd, deltaTime)
+                if newEnd > totalDur { newEnd = totalDur }
+                let minEnd = CMTimeAdd(drag.originalStart, minLength)
+                if newEnd < minEnd { newEnd = minEnd }
+                b.endTime = newEnd
+            }
+            project.zoomBlocks[idx] = b
+        }
     }
 }
