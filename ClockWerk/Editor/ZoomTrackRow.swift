@@ -42,28 +42,11 @@ struct ZoomTrackRow: View {
                 ForEach(viewModel.project.zoomBlocks) { block in
                     let blockFraction = fractionFor(block.startTime, duration: durationSeconds)
                     let blockWidth = max(0, (fractionFor(block.endTime, duration: durationSeconds) - blockFraction) * width)
-                    blockRectangle(for: block)
-                        .frame(width: blockWidth, height: Self.height)
+                    blockView(for: block,
+                              blockWidth: blockWidth,
+                              totalWidth: width,
+                              durationSeconds: durationSeconds)
                         .offset(x: blockFraction * width)
-                        .onTapGesture {
-                            viewModel.selectedZoomBlockID = block.id
-                        }
-                        .gesture(dragGesture(for: block, width: width, duration: durationSeconds))
-                        .onContinuousHover { phase in
-                            switch phase {
-                            case .active(let location):
-                                let mode = dragModeFor(startLocationX: location.x,
-                                                       block: block,
-                                                       width: width,
-                                                       duration: durationSeconds)
-                                switch mode {
-                                case .leftEdge, .rightEdge: NSCursor.resizeLeftRight.set()
-                                case .body:                  NSCursor.arrow.set()
-                                }
-                            case .ended:
-                                NSCursor.arrow.set()
-                            }
-                        }
                 }
 
                 // Playhead
@@ -95,6 +78,65 @@ struct ZoomTrackRow: View {
             }
             return .ignored
         }
+    }
+
+    /// Composed block view: visual fill + three hit-test zones (left edge, body,
+    /// right edge). Each zone has its own pre-typed drag gesture and hover handler,
+    /// so the cursor changes are reliable per-zone (no mid-view coordinate math).
+    @ViewBuilder
+    private func blockView(
+        for block: ZoomBlock,
+        blockWidth: CGFloat,
+        totalWidth: CGFloat,
+        durationSeconds: Double
+    ) -> some View {
+        let edgeWidth: CGFloat = 12
+        let hasEdges = blockWidth >= 24
+        ZStack(alignment: .leading) {
+            blockRectangle(for: block)
+                .frame(width: blockWidth, height: Self.height)
+                .allowsHitTesting(false) // visuals only; events go to the zones
+
+            if hasEdges {
+                HStack(spacing: 0) {
+                    hitZone(mode: .leftEdge, block: block, width: edgeWidth, totalWidth: totalWidth, durationSeconds: durationSeconds)
+                    hitZone(mode: .body, block: block, width: blockWidth - 2 * edgeWidth, totalWidth: totalWidth, durationSeconds: durationSeconds)
+                    hitZone(mode: .rightEdge, block: block, width: edgeWidth, totalWidth: totalWidth, durationSeconds: durationSeconds)
+                }
+                .frame(width: blockWidth, height: Self.height)
+            } else {
+                hitZone(mode: .body, block: block, width: blockWidth, totalWidth: totalWidth, durationSeconds: durationSeconds)
+            }
+        }
+        .frame(width: blockWidth, height: Self.height)
+    }
+
+    /// Transparent zone that receives hover + drag + tap for one drag mode.
+    @ViewBuilder
+    private func hitZone(
+        mode: DragMode,
+        block: ZoomBlock,
+        width zoneWidth: CGFloat,
+        totalWidth: CGFloat,
+        durationSeconds: Double
+    ) -> some View {
+        Color.clear
+            .frame(width: zoneWidth, height: Self.height)
+            .contentShape(Rectangle())
+            .onHover { hovering in
+                if hovering {
+                    switch mode {
+                    case .leftEdge, .rightEdge: NSCursor.resizeLeftRight.set()
+                    case .body:                  NSCursor.arrow.set()
+                    }
+                } else {
+                    NSCursor.arrow.set()
+                }
+            }
+            .onTapGesture {
+                viewModel.selectedZoomBlockID = block.id
+            }
+            .gesture(dragGesture(for: block, mode: mode, width: totalWidth, duration: durationSeconds))
     }
 
     @ViewBuilder
@@ -138,16 +180,18 @@ struct ZoomTrackRow: View {
         return CGFloat(min(max(CMTimeGetSeconds(time) / duration, 0), 1))
     }
 
-    /// Determines drag mode (body/leftEdge/rightEdge) from where the press
-    /// landed, then forwards the in-progress delta to `applyDrag`.
-    private func dragGesture(for block: ZoomBlock, width: CGFloat, duration: Double) -> some Gesture {
+    /// Drag gesture for a specific mode (body / leftEdge / rightEdge). The mode is
+    /// fixed by which hit-test zone the gesture is attached to, so there's no
+    /// runtime location-based mode detection.
+    private func dragGesture(
+        for block: ZoomBlock,
+        mode: DragMode,
+        width: CGFloat,
+        duration: Double
+    ) -> some Gesture {
         DragGesture(minimumDistance: 1, coordinateSpace: .local)
             .onChanged { value in
                 if activeDrag == nil {
-                    let mode = dragModeFor(startLocationX: value.startLocation.x,
-                                           block: block,
-                                           width: width,
-                                           duration: duration)
                     activeDrag = (block.id, mode, block.startTime, block.endTime)
                     viewModel.selectedZoomBlockID = block.id
                     let actionName: String
@@ -169,29 +213,6 @@ struct ZoomTrackRow: View {
                     viewModel.endMutation()
                 }
             }
-    }
-
-    /// Decide which mode based on where the press landed inside the block. The
-    /// edge handle is the outer 8pt strip on each side, except when the block
-    /// is too narrow (<24pt drawn width) — in that case the whole thing is body
-    /// drag, since there's no room for usable edge handles. `localX` is the
-    /// DragGesture's startLocation in the block view's local coordinates
-    /// (0 at the block's left edge, blockWidth at its right edge).
-    private func dragModeFor(
-        startLocationX localX: CGFloat,
-        block: ZoomBlock,
-        width: CGFloat,
-        duration: Double
-    ) -> DragMode {
-        guard duration > 0, width > 0 else { return .body }
-        let blockStartFrac = fractionFor(block.startTime, duration: duration)
-        let blockEndFrac   = fractionFor(block.endTime,   duration: duration)
-        let blockWidth     = (blockEndFrac - blockStartFrac) * width
-        guard blockWidth >= 24 else { return .body }
-        let edge: CGFloat = 12
-        if localX <= edge { return .leftEdge }
-        if localX >= blockWidth - edge { return .rightEdge }
-        return .body
     }
 
     /// Apply the current drag delta to `viewModel.project.zoomBlocks` for the block
