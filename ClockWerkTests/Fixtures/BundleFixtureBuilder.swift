@@ -74,7 +74,7 @@ enum BundleFixtureBuilder {
     }
 
     /// Like `minimalValid` but replaces the placeholder recording.mov with a real
-    /// decodable H.264 video (4 frames, 2×2 pixels, 30 fps). Use this when the test
+    /// decodable H.264 video (4 frames, 64×64 pixels, 30 fps). Use this when the test
     /// needs `VideoFrameSource` to actually produce decoded frames.
     static func minimalValidWithRealVideo(in directory: URL) throws -> URL {
         let bundle = try minimalValid(in: directory)

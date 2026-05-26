@@ -74,9 +74,13 @@ actor VideoFrameSource: VideoFrameProviding {
 
         while reader.status == .reading {
             guard let sample = output.copyNextSampleBuffer() else {
+                // Reader exhausted — snapshot the cached frame BEFORE teardown
+                // wipes lastDeliveredPTS, so callers still see the last good
+                // image instead of a blank frame at end-of-stream.
                 Self.logger.debug("reader exhausted; lastPTS=\(self.lastDeliveredPTS.map { CMTimeGetSeconds($0) } ?? -1, format: .fixed(precision: 3))s")
+                let cached = makeDecodedFrame()
                 teardown()
-                return makeDecodedFrame()
+                return cached
             }
 
             let pts = CMSampleBufferGetPresentationTimeStamp(sample)
@@ -92,8 +96,10 @@ actor VideoFrameSource: VideoFrameProviding {
             }
         }
 
+        // Reader left .reading state unexpectedly. Snapshot before teardown.
+        let cached = makeDecodedFrame()
         teardown()
-        return makeDecodedFrame()
+        return cached
     }
 
     // MARK: - Rebuild

@@ -14,7 +14,7 @@ final class VideoFrameSourceTests: XCTestCase {
         let (recording, _) = try BundleReader.load(bundleURL)
 
         let source = VideoFrameSource(assetURL: recording.videoURL)
-        // Request frame at 0.033s (≈ 1st frame of 30fps clip — within fixture's 4-frame range)
+        // Request frame at 0.033s (≈ 2nd frame (index 1) of 30fps clip — within fixture's 4-frame range)
         let requested = CMTime(seconds: 0.033, preferredTimescale: 600)
         let decoded = try await source.frame(at: requested)
 
