@@ -2,8 +2,8 @@ import SwiftUI
 import CoreMedia
 
 /// Second timeline track that renders the project's zoom blocks as colored
-/// rectangles. v1 is read-only here; tap-to-select, drag-to-move, and
-/// drag-to-resize get added in subsequent tasks.
+/// rectangles. Supports tap-to-select, drag-to-move (body), and
+/// drag-to-resize (left/right edges).
 @MainActor
 struct ZoomTrackRow: View {
     @ObservedObject var viewModel: EditorViewModel
@@ -85,15 +85,25 @@ struct ZoomTrackRow: View {
         return CGFloat(min(max(CMTimeGetSeconds(time) / duration, 0), 1))
     }
 
-    /// Body-drag moves the block (preserving its duration). Edge resizing comes
-    /// in the next task; for now any drag is treated as a body move.
+    /// Determines drag mode (body/leftEdge/rightEdge) from where the press
+    /// landed, then forwards the in-progress delta to `applyDrag`.
     private func dragGesture(for block: ZoomBlock, width: CGFloat, duration: Double) -> some Gesture {
         DragGesture(minimumDistance: 1, coordinateSpace: .local)
             .onChanged { value in
                 if activeDrag == nil {
-                    activeDrag = (block.id, .body, block.startTime, block.endTime)
+                    let mode = dragModeFor(startLocationX: value.startLocation.x,
+                                           block: block,
+                                           width: width,
+                                           duration: duration)
+                    activeDrag = (block.id, mode, block.startTime, block.endTime)
                     viewModel.selectedZoomBlockID = block.id
-                    viewModel.beginMutation("Move Zoom")
+                    let actionName: String
+                    switch mode {
+                    case .body:      actionName = "Move Zoom"
+                    case .leftEdge:  actionName = "Resize Zoom Start"
+                    case .rightEdge: actionName = "Resize Zoom End"
+                    }
+                    viewModel.beginMutation(actionName)
                 }
                 guard let drag = activeDrag, drag.id == block.id else { return }
                 guard duration > 0, width > 0 else { return }
@@ -106,6 +116,29 @@ struct ZoomTrackRow: View {
                     viewModel.endMutation()
                 }
             }
+    }
+
+    /// Decide which mode based on where the press landed inside the block. The
+    /// edge handle is the outer 8pt strip on each side, except when the block
+    /// is too narrow (<24pt drawn width) — in that case the whole thing is body
+    /// drag, since there's no room for usable edge handles. `localX` is the
+    /// DragGesture's startLocation in the block view's local coordinates
+    /// (0 at the block's left edge, blockWidth at its right edge).
+    private func dragModeFor(
+        startLocationX localX: CGFloat,
+        block: ZoomBlock,
+        width: CGFloat,
+        duration: Double
+    ) -> DragMode {
+        guard duration > 0, width > 0 else { return .body }
+        let blockStartFrac = fractionFor(block.startTime, duration: duration)
+        let blockEndFrac   = fractionFor(block.endTime,   duration: duration)
+        let blockWidth     = (blockEndFrac - blockStartFrac) * width
+        guard blockWidth >= 24 else { return .body }
+        let edge: CGFloat = 8
+        if localX <= edge { return .leftEdge }
+        if localX >= blockWidth - edge { return .rightEdge }
+        return .body
     }
 
     /// Apply the current drag delta to `viewModel.project.zoomBlocks` for the block
