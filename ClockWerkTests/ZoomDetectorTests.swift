@@ -39,6 +39,16 @@ final class ZoomDetectorTests: XCTestCase {
         XCTAssertEqual(blocks[1].focusKeyframes.count, 1)
     }
 
+    func test_twoClicks_closeInTimeButFarApart_produceTwoBlocks() {
+        let e1 = CursorEvent.click(button: .left, x: 200, y: 540, t: 2.0, phase: .down)
+        let e2 = CursorEvent.click(button: .left, x: 1500, y: 540, t: 2.8, phase: .down)
+        let blocks = ZoomDetector.detect(events: [e1, e2], recordingDuration: duration, videoSize: videoSize)
+
+        XCTAssertEqual(blocks.count, 2)
+        XCTAssertEqual(blocks[0].focusKeyframes[0].point.x, 200.0 / 1920.0, accuracy: 0.001)
+        XCTAssertEqual(blocks[1].focusKeyframes[0].point.x, 1500.0 / 1920.0, accuracy: 0.001)
+    }
+
     func test_clickNearEnd_blockClampedToRecordingDuration() {
         let event = CursorEvent.click(button: .left, x: 960, y: 540, t: 29.0, phase: .down)
         let blocks = ZoomDetector.detect(events: [event], recordingDuration: duration, videoSize: videoSize)
@@ -106,6 +116,8 @@ final class ZoomDetectorTests: XCTestCase {
         // At zoom 2.0 on a 1920px-wide source, the 50% dead-zone half-width is
         // 240px. Moves below need to exceed that to drag the anchor — and once
         // they do, focus follows the cursor rightward via the EMA.
+        var options = ZoomDetector.Options.default
+        options.dedupPixelRadius = 1_000
         let events: [CursorEvent] = [
             .click(button: .left, x: 960, y: 540, t: 1.0, phase: .down),
             .move(x: 1300, y: 540, t: 1.2),   // 340px > 240 — anchor jumps
@@ -113,7 +125,7 @@ final class ZoomDetectorTests: XCTestCase {
             .move(x: 1700, y: 540, t: 1.6),
             .click(button: .left, x: 1800, y: 540, t: 1.7, phase: .down),
         ]
-        let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize)
+        let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize, options: options)
         XCTAssertEqual(blocks.count, 1)
         // Focus should have drifted toward the rightward cursor movements.
         let last = blocks[0].focusKeyframes.last!
@@ -123,6 +135,8 @@ final class ZoomDetectorTests: XCTestCase {
     // MARK: - Large cursor movement
 
     func test_cursorMovesFar_focusFollows() {
+        var options = ZoomDetector.Options.default
+        options.dedupPixelRadius = 1_000
         let events: [CursorEvent] = [
             .click(button: .left, x: 100, y: 540, t: 1.0, phase: .down),
             .move(x: 500, y: 540, t: 1.2),
@@ -131,10 +145,19 @@ final class ZoomDetectorTests: XCTestCase {
             .move(x: 650, y: 540, t: 1.8),
             .click(button: .left, x: 700, y: 540, t: 2.0, phase: .down),
         ]
-        let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize)
+        let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize, options: options)
         XCTAssertEqual(blocks.count, 1)
         XCTAssertGreaterThan(blocks[0].focusKeyframes.count, 1)
         XCTAssertEqual(blocks[0].focusKeyframes[0].point.x, 100.0 / 1920.0, accuracy: 0.001)
         XCTAssertGreaterThan(blocks[0].focusKeyframes.last!.point.x, 100.0 / 1920.0)
+    }
+
+    func test_clickAfterRecordingDuration_isIgnored() {
+        let events: [CursorEvent] = [
+            .click(button: .left, x: 960, y: 540, t: 31.0, phase: .down)
+        ]
+        let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize)
+
+        XCTAssertEqual(blocks.count, 0)
     }
 }

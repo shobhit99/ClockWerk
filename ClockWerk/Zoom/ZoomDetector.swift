@@ -10,6 +10,7 @@ enum ZoomDetector {
         var easeIn: Double
         var easeOut: Double
         var dedupWindow: Double
+        var dedupPixelRadius: Double
         var minBlockDuration: Double
         var defaultZoomLevel: Double
         /// Fraction of the visible zoomed frame that acts as a "dead zone" around
@@ -29,7 +30,8 @@ enum ZoomDetector {
             postHold: 2.0,
             easeIn: 0.6,
             easeOut: 0.6,
-            dedupWindow: 2.5,
+            dedupWindow: 1.5,
+            dedupPixelRadius: 80,
             minBlockDuration: 0.5,
             defaultZoomLevel: 2.0,
             panDeadZoneRatio: 0.5,
@@ -60,16 +62,18 @@ enum ZoomDetector {
         }
         let clicks: [Click] = events.compactMap { event in
             if case .click(_, let x, let y, let t, let phase) = event, phase == .down {
+                guard t >= 0, t <= durationSec else { return nil }
                 return Click(time: t, x: x, y: y)
             }
             return nil
-        }
+        }.sorted { $0.time < $1.time }
         let moves: [Move] = events.compactMap { event in
             if case .move(let x, let y, let t) = event {
+                guard t >= 0, t <= durationSec else { return nil }
                 return Move(time: t, x: x, y: y)
             }
             return nil
-        }
+        }.sorted { $0.time < $1.time }
         guard !clicks.isEmpty else { return [] }
 
         var output: [ZoomBlock] = []
@@ -83,7 +87,12 @@ enum ZoomDetector {
 
             if let prev = output.last {
                 let timeSincePrev = click.time - CMTimeGetSeconds(prev.endTime)
-                if timeSincePrev < options.dedupWindow {
+                let previousFocus = prev.focusKeyframes.last?.point ?? CGPoint(x: 0.5, y: 0.5)
+                let pixelDist = hypot(
+                    (clickFocus.x - previousFocus.x) * videoSize.width,
+                    (clickFocus.y - previousFocus.y) * videoSize.height
+                )
+                if timeSincePrev < options.dedupWindow && pixelDist < options.dedupPixelRadius {
                     var extended = prev
                     let newEnd = min(click.time + options.postHold, durationSec)
                     extended.endTime = CMTime(seconds: newEnd, preferredTimescale: timescale)
