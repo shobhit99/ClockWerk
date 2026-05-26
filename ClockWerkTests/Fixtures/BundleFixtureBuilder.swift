@@ -1,4 +1,7 @@
 import Foundation
+import AVFoundation
+import CoreMedia
+import CoreVideo
 @testable import ClockWerk
 
 /// Builds minimal `.clockwerk` bundle directories on disk for unit tests.
@@ -67,6 +70,84 @@ enum BundleFixtureBuilder {
         let bundle = try minimalValid(in: directory)
         try "{not json\n\nthis is also broken\n".write(
             to: BundleLayout.cursor(in: bundle), atomically: true, encoding: .utf8)
+        return bundle
+    }
+
+    /// Like `minimalValid` but replaces the placeholder recording.mov with a real
+    /// decodable H.264 video (4 frames, 2×2 pixels, 30 fps). Use this when the test
+    /// needs `VideoFrameSource` to actually produce decoded frames.
+    static func minimalValidWithRealVideo(in directory: URL) throws -> URL {
+        let bundle = try minimalValid(in: directory)
+        let movURL = BundleLayout.movie(in: bundle)
+
+        // Remove the placeholder bytes written by minimalValid.
+        try FileManager.default.removeItem(at: movURL)
+
+        let writer = try AVAssetWriter(outputURL: movURL, fileType: .mov)
+        let videoSettings: [String: Any] = [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: 64,
+            AVVideoHeightKey: 64,
+            AVVideoCompressionPropertiesKey: [
+                AVVideoAverageBitRateKey: 100_000,
+                AVVideoExpectedSourceFrameRateKey: 30
+            ] as [String: Any]
+        ]
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
+        input.expectsMediaDataInRealTime = false
+
+        let pixelAttrs: [String: Any] = [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: 64,
+            kCVPixelBufferHeightKey as String: 64
+        ]
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(
+            assetWriterInput: input,
+            sourcePixelBufferAttributes: pixelAttrs
+        )
+
+        guard writer.canAdd(input) else {
+            throw NSError(domain: "BundleFixtureBuilder", code: 1, userInfo: [NSLocalizedDescriptionKey: "cannot add video input"])
+        }
+        writer.add(input)
+        writer.startWriting()
+        writer.startSession(atSourceTime: .zero)
+
+        let frameDuration = CMTime(value: 1, timescale: 30)
+        let frameCount = 4
+
+        for i in 0..<frameCount {
+            // Poll until ready (synchronous spin — acceptable in test context).
+            while !input.isReadyForMoreMediaData {
+                Thread.sleep(forTimeInterval: 0.005)
+            }
+            guard let pool = adaptor.pixelBufferPool else { break }
+            var pb: CVPixelBuffer?
+            CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pb)
+            guard let frame = pb else { break }
+
+            // Fill with a solid color so each frame is distinct.
+            CVPixelBufferLockBaseAddress(frame, [])
+            if let base = CVPixelBufferGetBaseAddress(frame) {
+                let stride = CVPixelBufferGetBytesPerRow(frame)
+                let height = CVPixelBufferGetHeight(frame)
+                memset(base, Int32(i * 40), stride * height)
+            }
+            CVPixelBufferUnlockBaseAddress(frame, [])
+
+            let pts = CMTimeMultiply(frameDuration, multiplier: Int32(i))
+            adaptor.append(frame, withPresentationTime: pts)
+        }
+
+        input.markAsFinished()
+        let finishSemaphore = DispatchSemaphore(value: 0)
+        writer.finishWriting { finishSemaphore.signal() }
+        finishSemaphore.wait()
+
+        if writer.status == .failed {
+            throw writer.error ?? NSError(domain: "BundleFixtureBuilder", code: 2, userInfo: [NSLocalizedDescriptionKey: "writer failed"])
+        }
+
         return bundle
     }
 }

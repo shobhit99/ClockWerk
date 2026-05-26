@@ -12,7 +12,7 @@ struct EditorView: View {
     @ObservedObject var viewModel: EditorViewModel
     @ObservedObject var playback: PlaybackController
     @Environment(\.undoManager) private var undoManager
-    @State private var currentFrame: CVPixelBuffer?
+    @State private var currentFrame: DecodedFrame?
     @State private var isFetchingFrame: Bool = false
     @State private var lastFetchedTime: CMTime = .invalid
     @State private var showingExportSheet = false
@@ -38,8 +38,14 @@ struct EditorView: View {
                 ZStack {
                     Color.black
                     MetalPreviewView(device: viewModel.resources.device) { [viewModel, currentFrame] texture, drawableSize in
-                        let canvas = Canvas.build(from: viewModel.project, recording: viewModel.recording, videoFrame: currentFrame, atTime: viewModel.playback.currentTime)
-                        viewModel.compositor.render(canvas, time: viewModel.playback.currentTime, into: texture, synchronous: false)
+                        // Render at the frame's actual decoded PTS — not the playhead — so
+                        // the camera transform (zoom, focus, motion blur) refers to the same
+                        // instant as the source image. Fall back to playback.currentTime only
+                        // when no frame has been decoded yet (initial tick before the first
+                        // fetch completes).
+                        let renderTime = currentFrame?.pts ?? viewModel.playback.currentTime
+                        let canvas = Canvas.build(from: viewModel.project, recording: viewModel.recording, videoFrame: currentFrame?.pixelBuffer, atTime: renderTime)
+                        viewModel.compositor.render(canvas, time: renderTime, into: texture, synchronous: false)
                     }
                 }
                 .frame(minWidth: 600, minHeight: 360)
@@ -98,8 +104,8 @@ struct EditorView: View {
             let target = playback.currentTime
             if target == lastFetchedTime { return }
             lastFetchedTime = target
-            if let frame = try? await viewModel.frameSource.frame(at: target) {
-                currentFrame = frame
+            if let decoded = try? await viewModel.frameSource.frame(at: target) {
+                currentFrame = decoded
             }
         } while playback.currentTime != lastFetchedTime
     }

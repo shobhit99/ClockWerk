@@ -141,7 +141,7 @@ actor ExportPipeline {
                             trim.inTime,
                             CMTimeMultiplyByRatio(frameDuration, multiplier: Int32(frameIndex), divisor: 1)
                         )
-                        guard let sourceFrame = try? await frameSource.frame(at: sourceTime) else {
+                        guard let decoded = try? await frameSource.frame(at: sourceTime) else {
                             frameIndex += 1
                             continue
                         }
@@ -161,7 +161,7 @@ actor ExportPipeline {
                             guard let metalTexture = Self.makeRenderTarget(from: outBuffer, resources: resources) else {
                                 return false
                             }
-                            let canvas = Canvas.build(from: project, recording: recording, videoFrame: sourceFrame, atTime: sourceTime)
+                            let canvas = Canvas.build(from: project, recording: recording, videoFrame: decoded.pixelBuffer, atTime: sourceTime)
                             compositor.render(canvas, time: sourceTime, into: metalTexture)
                             return true
                         }

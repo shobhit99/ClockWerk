@@ -15,9 +15,10 @@ actor FakeVideoFrameProvider: VideoFrameProviding {
         self.buffer = buffer
     }
 
-    func frame(at time: CMTime) async throws -> CVPixelBuffer? {
+    func frame(at time: CMTime) async throws -> DecodedFrame? {
         lastRequestedTime = time
-        return buffer
+        guard let buffer else { return nil }
+        return DecodedFrame(pixelBuffer: buffer, pts: time)
     }
 
     /// Build a simple 256×144 BGRA pixel buffer filled with one color.

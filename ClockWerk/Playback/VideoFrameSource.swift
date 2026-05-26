@@ -32,15 +32,14 @@ actor VideoFrameSource: VideoFrameProviding {
 
     // MARK: - VideoFrameProviding
 
-    func frame(at time: CMTime) async throws -> CVPixelBuffer? {
+    func frame(at time: CMTime) async throws -> DecodedFrame? {
         // Normalize to a high-resolution timescale so CMTime arithmetic is stable.
-        // CMTime.zero has timescale 1; without conversion sub-second values collapse.
         let stableTimescale: CMTimeScale = 600
         let stableTime = CMTimeConvertScale(time, timescale: stableTimescale, method: .roundHalfAwayFromZero)
 
         // If the clip has been loaded before, guard against seeking past the end.
         if let dur = optionalValid(assetDuration), stableTime >= dur {
-            return lastDeliveredFrame
+            return makeDecodedFrame()
         }
 
         // Decide: advance the open reader, or tear down and rebuild?
@@ -48,20 +47,16 @@ actor VideoFrameSource: VideoFrameProviding {
             let delta = CMTimeGetSeconds(CMTimeSubtract(stableTime, lastPTS))
 
             if delta < 0 {
-                // Backward seek — must rebuild.
                 Self.logger.debug("backward seek Δ=\(delta, format: .fixed(precision: 3))s; rebuilding reader")
                 return try await rebuildAndRead(at: stableTime)
             }
             if delta > seekThresholdSeconds {
-                // Large forward jump — cheaper to seek than to drain many frames.
                 Self.logger.debug("large forward jump Δ=\(delta, format: .fixed(precision: 3))s; rebuilding reader")
                 return try await rebuildAndRead(at: stableTime)
             }
-            // Happy path: advance through the already-open reader.
             return advance(reader: currentReader, output: currentOutput, targetPTS: stableTime)
         }
 
-        // No open reader yet — first call or after teardown.
         return try await rebuildAndRead(at: stableTime)
     }
 
@@ -72,23 +67,20 @@ actor VideoFrameSource: VideoFrameProviding {
         reader: AVAssetReader,
         output: AVAssetReaderTrackOutput,
         targetPTS: CMTime
-    ) -> CVPixelBuffer? {
-        // Already have a cached frame at/past the target — return it immediately.
+    ) -> DecodedFrame? {
         if let lastPTS = lastDeliveredPTS, lastPTS >= targetPTS {
-            return lastDeliveredFrame
+            return makeDecodedFrame()
         }
 
         while reader.status == .reading {
             guard let sample = output.copyNextSampleBuffer() else {
-                // Reader exhausted or encountered an error — mark as done.
                 Self.logger.debug("reader exhausted; lastPTS=\(self.lastDeliveredPTS.map { CMTimeGetSeconds($0) } ?? -1, format: .fixed(precision: 3))s")
                 teardown()
-                return lastDeliveredFrame
+                return makeDecodedFrame()
             }
 
             let pts = CMSampleBufferGetPresentationTimeStamp(sample)
             guard let pb = CMSampleBufferGetImageBuffer(sample) else {
-                // Rare: sample has no image (e.g. gap frames) — skip it.
                 continue
             }
 
@@ -96,19 +88,17 @@ actor VideoFrameSource: VideoFrameProviding {
             lastDeliveredFrame = pb
 
             if pts >= targetPTS {
-                return pb
+                return DecodedFrame(pixelBuffer: pb, pts: pts)
             }
         }
 
-        // Reader left .reading state unexpectedly.
         teardown()
-        return lastDeliveredFrame
+        return makeDecodedFrame()
     }
 
     // MARK: - Rebuild
 
-    /// Tear down any existing reader, build a new one starting at `time`, and read the first frame.
-    private func rebuildAndRead(at time: CMTime) async throws -> CVPixelBuffer? {
+    private func rebuildAndRead(at time: CMTime) async throws -> DecodedFrame? {
         teardown()
 
         let newAsset = AVURLAsset(url: assetURL)
@@ -134,7 +124,6 @@ actor VideoFrameSource: VideoFrameProviding {
 
         let newReader = try AVAssetReader(asset: newAsset)
         let start = max(time, .zero)
-        // Use the loaded duration as the end; fall back to 1 hour for live/unknown assets.
         let end = duration.isValid && duration > .zero
             ? duration
             : CMTime(seconds: 3600, preferredTimescale: 600)
@@ -153,7 +142,6 @@ actor VideoFrameSource: VideoFrameProviding {
         self.reader = newReader
         self.output = trackOutput
 
-        // Advance to the requested PTS (first sample at or after `time`).
         return advance(reader: newReader, output: trackOutput, targetPTS: time)
     }
 
@@ -172,7 +160,16 @@ actor VideoFrameSource: VideoFrameProviding {
 
     // MARK: - Helpers
 
-    /// Return the CMTime only if it's a valid (non-special) time value.
+    /// Build a DecodedFrame from the cached last-delivered buffer + PTS. Used on
+    /// end-of-stream and rebuild-transition paths where we want the most recent
+    /// known-good frame rather than nil.
+    private func makeDecodedFrame() -> DecodedFrame? {
+        guard let buffer = lastDeliveredFrame, let pts = lastDeliveredPTS else {
+            return nil
+        }
+        return DecodedFrame(pixelBuffer: buffer, pts: pts)
+    }
+
     private func optionalValid(_ t: CMTime) -> CMTime? {
         t.isValid ? t : nil
     }

@@ -104,6 +104,7 @@
 		642073BBD643478AB4E9F095 /* ZoomSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A2E07A5DD2E49E3909CEC0B /* ZoomSection.swift */; };
 		FA6B6DA1D55882F86D3068CC /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4DC0610BD00972CBF36162B /* TimelineView.swift */; };
 		FF9CC0FD9D91C5E5C25398DC /* MouseEventTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F8E1A7C7C8F2FF54ECD8C0C /* MouseEventTap.swift */; };
+		FA53467BF7CB4637A832055E /* VideoFrameSourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2FC40839F34B40B8C8FB45 /* VideoFrameSourceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -157,6 +158,7 @@
 		476C1DF8B1770DA8331EB285 /* ClockWerk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClockWerk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		492B7A4AAA9345652C785ED4 /* SourceLocalFailureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceLocalFailureTests.swift; sourceTree = "<group>"; };
 		4DCBBB0D9A48802487141D70 /* VideoFrameProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoFrameProviding.swift; sourceTree = "<group>"; };
+		AA2FC40839F34B40B8C8FB45 /* VideoFrameSourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoFrameSourceTests.swift; sourceTree = "<group>"; };
 		4FA8507017304ABAB99231B6 /* FakeMovieWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeMovieWriter.swift; sourceTree = "<group>"; };
 		5049A2729EC316702C216646 /* EditorWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorWindowController.swift; sourceTree = "<group>"; };
 		5093A3D2FEE3EC1BFE8E9411 /* Compositor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compositor.swift; sourceTree = "<group>"; };
@@ -411,6 +413,7 @@
 				435FDC1933C18AEF891C2462 /* ZoomBlockTests.swift */,
 				3C5EE7C4CE114C8C76B051BA /* ZoomDetectorTests.swift */,
 				BAD06768030170E0C6EBB6DC /* ZoomInterpolatorTests.swift */,
+				AA2FC40839F34B40B8C8FB45 /* VideoFrameSourceTests.swift */,
 				94D669E09A1463CA573DF069 /* Fakes */,
 				94B31BA24FB6063A25F800A5 /* Fixtures */,
 			);
@@ -647,6 +650,7 @@
 				63472D9CC5C6541CFFAD1D12 /* ZoomBlockTests.swift in Sources */,
 				9862A0D29A108AC07E6320C9 /* ZoomDetectorTests.swift in Sources */,
 				5F3D26170759A7CBFDED13DF /* ZoomInterpolatorTests.swift in Sources */,
+				FA53467BF7CB4637A832055E /* VideoFrameSourceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
