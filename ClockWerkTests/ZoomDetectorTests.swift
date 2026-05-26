@@ -103,12 +103,15 @@ final class ZoomDetectorTests: XCTestCase {
     }
 
     func test_movesProduceKeyframesThatFollowCursor() {
+        // At zoom 2.0 on a 1920px-wide source, the 50% dead-zone half-width is
+        // 240px. Moves below need to exceed that to drag the anchor — and once
+        // they do, focus follows the cursor rightward via the EMA.
         let events: [CursorEvent] = [
             .click(button: .left, x: 960, y: 540, t: 1.0, phase: .down),
-            .move(x: 970, y: 540, t: 1.1),
-            .move(x: 1020, y: 545, t: 1.2),
-            .move(x: 1140, y: 538, t: 1.4),
-            .click(button: .left, x: 1100, y: 540, t: 1.5, phase: .down),
+            .move(x: 1300, y: 540, t: 1.2),   // 340px > 240 — anchor jumps
+            .move(x: 1500, y: 540, t: 1.4),
+            .move(x: 1700, y: 540, t: 1.6),
+            .click(button: .left, x: 1800, y: 540, t: 1.7, phase: .down),
         ]
         let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize)
         XCTAssertEqual(blocks.count, 1)

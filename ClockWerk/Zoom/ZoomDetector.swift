@@ -13,8 +13,12 @@ enum ZoomDetector {
         var minBlockDuration: Double
         var defaultZoomLevel: Double
         /// Fraction of the visible zoomed frame that acts as a "dead zone" around
-        /// the marked anchor coordinate. Cursor wobble within this fraction does
-        /// not move the camera. Crossing it commits a new anchor.
+        /// the current anchor. While the cursor stays inside this region the anchor
+        /// (and therefore the camera) doesn't move. When the cursor crosses the
+        /// edge, the anchor jumps to the cursor's current position and the EMA
+        /// smoothly chases it. Higher = more cursor-stable camera; lower = camera
+        /// follows the cursor more aggressively. 0.5 ≈ Screen Studio's "loose
+        /// follow" feel — camera only moves when you really need it to.
         var panDeadZoneRatio: Double
         /// Time constant (seconds) for the low-pass filter that drives focus
         /// toward the anchor. Larger = heavier, smoother camera.
@@ -28,7 +32,7 @@ enum ZoomDetector {
             dedupWindow: 2.5,
             minBlockDuration: 0.5,
             defaultZoomLevel: 2.0,
-            panDeadZoneRatio: 0.4,
+            panDeadZoneRatio: 0.5,
             followTau: 0.15
         )
     }
@@ -84,11 +88,12 @@ enum ZoomDetector {
                     let newEnd = min(click.time + options.postHold, durationSec)
                     extended.endTime = CMTime(seconds: newEnd, preferredTimescale: timescale)
 
-                    // Cursor-as-anchor follow camera with EMA smoothing. The focus
-                    // directly chases the live cursor position through an EMA filter —
-                    // no dead zone. At steady state the cursor sits at the visible
-                    // centre of the zoomed frame. The EMA absorbs tiny wobbles so the
-                    // camera stays smooth without drifting away from the cursor.
+                    // Dead-zone follow camera. The "anchor" is the camera's stable target
+                    // — it only jumps when the cursor moves more than `panDeadZoneRatio` of
+                    // the visible zoomed frame away from it. Inside that dead zone, the
+                    // anchor doesn't move, the EMA converges to it, and the focus settles.
+                    // This stops the per-cursor-sample drift that made the camera feel
+                    // jittery during cursor pans.
                     if let lastKey = extended.focusKeyframes.last {
                         let lastKeyTime = CMTimeGetSeconds(lastKey.time)
                         let lastKeyPx = CGPoint(
@@ -96,6 +101,11 @@ enum ZoomDetector {
                             y: lastKey.point.y * videoSize.height
                         )
 
+                        let z = max(extended.zoomLevel, 1.0)
+                        let deadHalfW = (videoSize.width / z) * 0.5 * options.panDeadZoneRatio
+                        let deadHalfH = (videoSize.height / z) * 0.5 * options.panDeadZoneRatio
+
+                        var anchor = lastKeyPx
                         var smoothedFocus = lastKeyPx
                         var lastEmittedFocus = lastKeyPx
                         var lastSampleTime = lastKeyTime
@@ -107,16 +117,22 @@ enum ZoomDetector {
 
                         var emittedHold = false
                         for sample in samples {
-                            // Cursor-as-anchor: target is the live cursor position. EMA
-                            // filters tiny wobbles so the camera stays smooth; at
-                            // steady state the cursor sits at the visible centre.
-                            let targetX = sample.x
-                            let targetY = sample.y
+                            // Dead-zone gate: anchor only jumps when the cursor moves
+                            // past the half-width/-height threshold from the current
+                            // anchor. Inside the dead zone the anchor is frozen.
+                            let dx = sample.x - anchor.x
+                            let dy = sample.y - anchor.y
+                            if abs(dx) > deadHalfW || abs(dy) > deadHalfH {
+                                anchor = CGPoint(x: sample.x, y: sample.y)
+                            }
 
+                            // EMA: smoothedFocus eases toward the (possibly-just-jumped)
+                            // anchor. When the anchor is stable and focus has caught up,
+                            // this is a no-op so the camera stops moving cleanly.
                             let dt = max(sample.t - lastSampleTime, 0.0)
                             let alpha = 1.0 - exp(-dt / max(options.followTau, 0.001))
-                            smoothedFocus.x += alpha * (targetX - smoothedFocus.x)
-                            smoothedFocus.y += alpha * (targetY - smoothedFocus.y)
+                            smoothedFocus.x += alpha * (anchor.x - smoothedFocus.x)
+                            smoothedFocus.y += alpha * (anchor.y - smoothedFocus.y)
                             lastSampleTime = sample.t
 
                             let movedX = abs(smoothedFocus.x - lastEmittedFocus.x)
