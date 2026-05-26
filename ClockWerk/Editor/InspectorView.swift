@@ -11,6 +11,8 @@ struct InspectorView: View {
                 Divider()
                 ShapeSection(viewModel: viewModel)
                 Divider()
+                ZoomSection(viewModel: viewModel)
+                Divider()
                 AudioSection(viewModel: viewModel)
             }
             .padding(16)
