@@ -166,7 +166,7 @@ extension EditorViewModelTests {
         XCTAssertNil(vm.selectedZoomBlockID)
     }
 
-    func test_deleteZoomBlock_undoRestoresBlockAndSelection() throws {
+    func test_deleteZoomBlock_undoRestoresBlockButNotSelection() throws {
         let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
         let (recording, project) = try BundleReader.load(bundle)
         let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
@@ -192,5 +192,6 @@ extension EditorViewModelTests {
         XCTAssertEqual(vm.project.zoomBlocks.count, 1)
         XCTAssertEqual(vm.project.zoomBlocks[0].id, block.id)
         XCTAssertEqual(vm.project.zoomBlocks[0].zoomLevel, 2.5, accuracy: 0.0001)
+        XCTAssertNil(vm.selectedZoomBlockID, "Selection is UI state outside the mutate snapshot — undo restores project data only, not selection.")
     }
 }
