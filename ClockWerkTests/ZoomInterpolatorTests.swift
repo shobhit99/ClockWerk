@@ -103,17 +103,16 @@ final class ZoomInterpolatorTests: XCTestCase {
             focusKeyframes: [kf1, kf2],
             source: .auto
         )
-        // At kf1 time, focus should be at kf1.point (hold phase, panFocus returns first keyframe)
+        // At kf1 time, focus should be at kf1.point.
         let s1 = ZoomInterpolator.state(at: kf1.time, blocks: [block])
         XCTAssertEqual(s1.focusPoint.x, 0.1, accuracy: 0.05)
-        // At kf2 time, focus should be at kf2.point (hold phase, panFocus returns last keyframe)
+        // At kf2 time, focus should be at kf2.point.
         let s2 = ZoomInterpolator.state(at: kf2.time, blocks: [block])
         XCTAssertEqual(s2.focusPoint.x, 0.9, accuracy: 0.05)
-        // Halfway between kf1 and kf2 in *time*, focus has already moved most of the
-        // way due to ease-out cubic (fast at start, slow at end). easeOut(0.5) = 0.875,
-        // so x ≈ 0.1 + 0.875 * (0.9 - 0.1) = 0.8.
+        // Halfway between kf1 and kf2 in *time*, focus should be ~halfway between
+        // them — interpolation is linear because keyframes are already smooth EMA
+        // samples; per-segment ease would re-shape them into stop-start judder.
         let sMid = ZoomInterpolator.state(at: CMTime(seconds: 1.5, preferredTimescale: 600), blocks: [block])
-        XCTAssertGreaterThan(sMid.focusPoint.x, 0.7)
-        XCTAssertLessThan(sMid.focusPoint.x, 0.85)
+        XCTAssertEqual(sMid.focusPoint.x, 0.5, accuracy: 0.05)
     }
 }

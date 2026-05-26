@@ -66,7 +66,7 @@ enum ZoomInterpolator {
         return ZoomState(zoom: zoom, focusPoint: basePoint)
     }
 
-    /// Pan between consecutive keyframes, with eased segments.
+    /// Pan between consecutive keyframes, with linear interpolation.
     private static func panFocus(at time: CMTime, keyframes: [FocusKeyframe]) -> CGPoint {
         guard let first = keyframes.first else { return CGPoint(x: 0.5, y: 0.5) }
         if keyframes.count == 1 { return first.point }
@@ -79,11 +79,17 @@ enum ZoomInterpolator {
             if time >= a.time && time <= b.time {
                 let segDur = CMTimeGetSeconds(CMTimeSubtract(b.time, a.time))
                 let segElapsed = CMTimeGetSeconds(CMTimeSubtract(time, a.time))
+                // Linear between keyframes: they're dense samples (~120Hz) of an
+                // already-smooth EMA trajectory, so per-segment cubic ease would
+                // re-shape the samples into stop-start velocity (peak at every
+                // keyframe, zero at every endpoint). Linear interpolation reads
+                // them as the smooth curve they actually are. The OVERALL zoom-in
+                // and zoom-out shape still uses easeOutCubic — that lives on the
+                // `progress` variable in state(at:blocks:), where it belongs.
                 let t = segDur > 0 ? segElapsed / segDur : 0
-                let eased = easeOutCubic(t)
                 return CGPoint(
-                    x: a.point.x + (b.point.x - a.point.x) * eased,
-                    y: a.point.y + (b.point.y - a.point.y) * eased
+                    x: a.point.x + (b.point.x - a.point.x) * t,
+                    y: a.point.y + (b.point.y - a.point.y) * t
                 )
             }
         }
