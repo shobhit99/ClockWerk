@@ -246,4 +246,34 @@ extension EditorViewModelTests {
         vm.updateZoomBlock(ghost)
         XCTAssertEqual(vm.project.zoomBlocks, before, "updating an unknown block ID must not mutate the project")
     }
+
+    func test_deleteZoomBlock_unselectedID_leavesSelectionAlone() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        vm.attachUndoManager(UndoManager())
+
+        let mkBlock = { (start: Double, end: Double) -> ZoomBlock in
+            ZoomBlock(
+                id: UUID(),
+                startTime: CMTime(seconds: start, preferredTimescale: 600),
+                endTime: CMTime(seconds: end, preferredTimescale: 600),
+                easeInDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
+                easeOutDuration: CMTime(seconds: 0.6, preferredTimescale: 600),
+                zoomLevel: 2.0,
+                focusKeyframes: [FocusKeyframe(time: CMTime(seconds: start, preferredTimescale: 600), point: CGPoint(x: 0.5, y: 0.5))],
+                source: .manual
+            )
+        }
+        let a = mkBlock(1, 3)
+        let b = mkBlock(5, 7)
+        vm.project.zoomBlocks = [a, b]
+        vm.selectedZoomBlockID = a.id
+
+        vm.deleteZoomBlock(b.id) // delete the *other* block
+
+        XCTAssertEqual(vm.project.zoomBlocks.count, 1)
+        XCTAssertEqual(vm.project.zoomBlocks[0].id, a.id)
+        XCTAssertEqual(vm.selectedZoomBlockID, a.id, "deleting an unrelated block must not change the current selection")
+    }
 }
