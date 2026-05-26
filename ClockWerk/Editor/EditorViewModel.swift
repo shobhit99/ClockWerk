@@ -117,6 +117,42 @@ final class EditorViewModel: ObservableObject {
         selectedZoomBlockID = nil
     }
 
+    /// Create a manual zoom block at the playhead. Defaults: 2.0× zoom, single
+    /// focus keyframe at video centre, 0.6s ease-in/out, ~1.5s total span
+    /// (0.2s pre-lead, 1.3s post-hold), clamped to [0, recording.duration].
+    /// Registered as one undo entry ("Add Zoom") and auto-selected so the
+    /// inspector flips straight to the per-block controls.
+    func addZoomBlock(atPlayhead time: CMTime) {
+        let timescale: CMTimeScale = 600
+        let preLead = CMTime(seconds: 0.2, preferredTimescale: timescale)
+        let postHold = CMTime(seconds: 1.3, preferredTimescale: timescale)
+        let easeIn = CMTime(seconds: 0.6, preferredTimescale: timescale)
+        let easeOut = CMTime(seconds: 0.6, preferredTimescale: timescale)
+
+        let rawStart = CMTimeSubtract(time, preLead)
+        let rawEnd = CMTimeAdd(time, postHold)
+        let startTime = CMTimeMaximum(.zero, rawStart)
+        let endTime = CMTimeMinimum(recording.duration, rawEnd)
+
+        let block = ZoomBlock(
+            id: UUID(),
+            startTime: startTime,
+            endTime: endTime,
+            easeInDuration: easeIn,
+            easeOutDuration: easeOut,
+            zoomLevel: 2.0,
+            focusKeyframes: [
+                FocusKeyframe(time: startTime, point: CGPoint(x: 0.5, y: 0.5))
+            ],
+            source: .manual
+        )
+
+        mutate("Add Zoom") { project in
+            project.zoomBlocks.append(block)
+        }
+        selectedZoomBlockID = block.id
+    }
+
     let playback: PlaybackController
     let compositor: Compositor
     let resources: RenderResources

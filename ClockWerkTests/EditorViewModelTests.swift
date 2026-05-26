@@ -276,4 +276,73 @@ extension EditorViewModelTests {
         XCTAssertEqual(vm.project.zoomBlocks[0].id, a.id)
         XCTAssertEqual(vm.selectedZoomBlockID, a.id, "deleting an unrelated block must not change the current selection")
     }
+
+    func test_addZoomBlock_atPlayhead_createsManualBlock() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        vm.attachUndoManager(UndoManager())
+
+        let before = vm.project.zoomBlocks.count
+        vm.addZoomBlock(atPlayhead: CMTime(seconds: 1.5, preferredTimescale: 600))
+
+        XCTAssertEqual(vm.project.zoomBlocks.count, before + 1, "one new block must be appended")
+        let new = vm.project.zoomBlocks.last!
+        XCTAssertEqual(new.source, .manual)
+        XCTAssertEqual(new.zoomLevel, 2.0, accuracy: 0.0001)
+        XCTAssertEqual(CMTimeGetSeconds(new.easeInDuration), 0.6, accuracy: 0.01)
+        XCTAssertEqual(CMTimeGetSeconds(new.easeOutDuration), 0.6, accuracy: 0.01)
+        XCTAssertEqual(CMTimeGetSeconds(new.startTime), 1.3, accuracy: 0.01, "playhead − 0.2s preLead")
+        XCTAssertEqual(CMTimeGetSeconds(new.endTime), 2.8, accuracy: 0.01, "playhead + 1.3s postHold")
+        XCTAssertEqual(new.focusKeyframes.count, 1)
+        XCTAssertEqual(new.focusKeyframes[0].point.x, 0.5, accuracy: 0.001)
+        XCTAssertEqual(new.focusKeyframes[0].point.y, 0.5, accuracy: 0.001)
+    }
+
+    func test_addZoomBlock_autoSelectsNewBlock() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        vm.attachUndoManager(UndoManager())
+
+        vm.addZoomBlock(atPlayhead: CMTime(seconds: 2.0, preferredTimescale: 600))
+
+        XCTAssertNotNil(vm.selectedZoomBlockID)
+        XCTAssertEqual(vm.selectedZoomBlockID, vm.project.zoomBlocks.last!.id)
+    }
+
+    func test_addZoomBlock_undoRemovesIt() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        let undoManager = UndoManager()
+        vm.attachUndoManager(undoManager)
+
+        let before = vm.project.zoomBlocks
+        vm.addZoomBlock(atPlayhead: CMTime(seconds: 2.0, preferredTimescale: 600))
+        XCTAssertEqual(vm.project.zoomBlocks.count, before.count + 1)
+
+        undoManager.undo()
+        XCTAssertEqual(vm.project.zoomBlocks, before, "undo must remove the manual block")
+    }
+
+    func test_addZoomBlock_clampsNearRecordingEnd() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        vm.attachUndoManager(UndoManager())
+
+        // Playhead very close to the end of the fixture recording — endTime must
+        // clamp to recording.duration. (Don't assume duration; just read it.)
+        let dur = vm.recording.duration
+        let nearEnd = CMTimeSubtract(dur, CMTime(seconds: 0.1, preferredTimescale: 600))
+        vm.addZoomBlock(atPlayhead: nearEnd)
+
+        let new = vm.project.zoomBlocks.last!
+        XCTAssertLessThanOrEqual(CMTimeGetSeconds(new.endTime),
+                                 CMTimeGetSeconds(dur) + 0.001,
+                                 "endTime must not extend past recording.duration")
+        XCTAssertGreaterThanOrEqual(CMTimeGetSeconds(new.startTime), 0,
+                                    "startTime must not go negative")
+    }
 }
