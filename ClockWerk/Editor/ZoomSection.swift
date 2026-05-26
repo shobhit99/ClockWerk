@@ -148,7 +148,12 @@ struct ZoomSection: View {
     /// whole drag in one undo.
     private func zoomLevelBinding(for block: ZoomBlock) -> Binding<Double> {
         Binding(
-            get: { block.zoomLevel },
+            get: {
+                // Read through viewModel.project so the slider stays in sync with
+                // the source of truth (consistent with ShapeSection/AudioSection).
+                viewModel.project.zoomBlocks.first(where: { $0.id == block.id })?.zoomLevel
+                    ?? block.zoomLevel
+            },
             set: { newValue in
                 viewModel.change { project in
                     if let idx = project.zoomBlocks.firstIndex(where: { $0.id == block.id }) {
