@@ -109,9 +109,11 @@ final class ZoomInterpolatorTests: XCTestCase {
         // At kf2 time, focus should be at kf2.point (hold phase, panFocus returns last keyframe)
         let s2 = ZoomInterpolator.state(at: kf2.time, blocks: [block])
         XCTAssertEqual(s2.focusPoint.x, 0.9, accuracy: 0.05)
-        // Halfway between kf1 and kf2, focus should be ~halfway (cubic ease — close to 0.5)
+        // Halfway between kf1 and kf2 in *time*, focus has already moved most of the
+        // way due to ease-out cubic (fast at start, slow at end). easeOut(0.5) = 0.875,
+        // so x ≈ 0.1 + 0.875 * (0.9 - 0.1) = 0.8.
         let sMid = ZoomInterpolator.state(at: CMTime(seconds: 1.5, preferredTimescale: 600), blocks: [block])
-        XCTAssertGreaterThan(sMid.focusPoint.x, 0.3)
-        XCTAssertLessThan(sMid.focusPoint.x, 0.7)
+        XCTAssertGreaterThan(sMid.focusPoint.x, 0.7)
+        XCTAssertLessThan(sMid.focusPoint.x, 0.85)
     }
 }

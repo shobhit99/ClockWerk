@@ -15,6 +15,7 @@ final class VideoNode: RenderNode {
     let sourceAspectRatio: Double
     let zoom: Double          // 1.0 = no zoom
     let focusPoint: CGPoint   // (0.5, 0.5) = video center
+    let motionBlurVec: CGPoint // displacement in `local` sampling space over the exposure window
 
     private struct Uniforms {
         var viewportSize: SIMD2<Float>
@@ -25,7 +26,9 @@ final class VideoNode: RenderNode {
         var shadowOpacity: Float
         var videoSamplingScale: Float
         var videoSamplingOffset: SIMD2<Float>
-        var _pad: Float = 0
+        var motionBlurVec: SIMD2<Float>
+        var _pad0: Float = 0
+        var _pad1: Float = 0
     }
 
     private static var pipeline: (any MTLRenderPipelineState)?
@@ -37,7 +40,8 @@ final class VideoNode: RenderNode {
         shadow: ShadowStyle,
         sourceAspectRatio: Double,
         zoom: Double = 1.0,
-        focusPoint: CGPoint = CGPoint(x: 0.5, y: 0.5)
+        focusPoint: CGPoint = CGPoint(x: 0.5, y: 0.5),
+        motionBlurVec: CGPoint = .zero
     ) {
         self.frame = frame
         self.padding = padding
@@ -46,6 +50,7 @@ final class VideoNode: RenderNode {
         self.sourceAspectRatio = sourceAspectRatio
         self.zoom = zoom
         self.focusPoint = focusPoint
+        self.motionBlurVec = motionBlurVec
     }
 
     func encode(into encoder: any MTLRenderCommandEncoder, time: CMTime, viewportSize: CGSize, resources: RenderResources) {
@@ -78,7 +83,8 @@ final class VideoNode: RenderNode {
             shadowRadius: Float(shadow.enabled ? shadow.radius : 0),
             shadowOpacity: Float(shadow.enabled ? shadow.opacity : 0),
             videoSamplingScale: Float(zoom),
-            videoSamplingOffset: .init(Float(focusPoint.x), Float(focusPoint.y))
+            videoSamplingOffset: .init(Float(focusPoint.x), Float(focusPoint.y)),
+            motionBlurVec: .init(Float(motionBlurVec.x), Float(motionBlurVec.y))
         )
 
         encoder.setFragmentBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 0)

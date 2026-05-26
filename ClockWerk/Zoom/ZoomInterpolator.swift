@@ -31,37 +31,39 @@ enum ZoomInterpolator {
         let elapsed = CMTimeGetSeconds(CMTimeSubtract(time, block.startTime))
         let timeFromEnd = CMTimeGetSeconds(CMTimeSubtract(block.endTime, time))
 
+        // Zoom curves are "ease-out" shape — fast at the start of the transition,
+        // slow at the end. For zoom-in, progress climbs quickly toward 1.0 then
+        // settles. For zoom-out, progress drops quickly from 1.0 then approaches 0
+        // gradually. This is the After Effects "ease out" bezier feel.
         let progress: Double
         if elapsed < easeInSec && easeInSec > 0 {
             let t = elapsed / easeInSec
-            progress = easeInOutCubic(t)
+            progress = easeOutCubic(t)
         } else if timeFromEnd < easeOutSec && easeOutSec > 0 {
             let t = timeFromEnd / easeOutSec
-            progress = easeInOutCubic(t)
+            progress = t * t * t // fast at start of zoom-out, slow at end
         } else {
             progress = 1.0
         }
 
         let p = progress.isFinite ? min(max(progress, 0), 1) : 0
 
-        // Compute basePoint: the focus we'd use at full zoom (p=1).
-        // During ease-in: target the first keyframe.
-        // During hold: pan between keyframes by time.
-        // During ease-out: target the last keyframe.
-        let basePoint: CGPoint
-        if elapsed < easeInSec && easeInSec > 0 {
-            basePoint = block.focusKeyframes.first!.point
-        } else if timeFromEnd < easeOutSec && easeOutSec > 0 {
-            basePoint = block.focusKeyframes.last!.point
-        } else {
-            basePoint = panFocus(at: time, keyframes: block.focusKeyframes)
-        }
+        // basePoint = the focus we'd use at full zoom (p=1). It always reflects the
+        // cursor-tracked position from the keyframes — even during ease-in/out. The
+        // visible focus is then `0.5 + (basePoint - 0.5) * p`, so as zoom-in animates
+        // (p climbing 0→1), the camera glides from center toward the live cursor
+        // position, landing already-anchored on the cursor when zoom-in finishes.
+        let basePoint = panFocus(at: time, keyframes: block.focusKeyframes)
 
         let zoom = 1.0 + (block.zoomLevel - 1.0) * p
-        let cx = 0.5 + (basePoint.x - 0.5) * p
-        let cy = 0.5 + (basePoint.y - 0.5) * p
-
-        return ZoomState(zoom: zoom, focusPoint: CGPoint(x: cx, y: cy))
+        // Focus lives at the click/cursor position throughout — the zoom punches
+        // straight in. (Previously we lerped from screen-center toward basePoint
+        // as zoom grew, which made the camera drift in from the middle of the
+        // frame even when the target was in a corner.) At zoom=1 the focus value
+        // has no visible effect anyway, so this only changes behaviour during the
+        // zoom transition: now the click stays put, the rest of the screen
+        // recedes around it.
+        return ZoomState(zoom: zoom, focusPoint: basePoint)
     }
 
     /// Pan between consecutive keyframes, with eased segments.
@@ -78,7 +80,7 @@ enum ZoomInterpolator {
                 let segDur = CMTimeGetSeconds(CMTimeSubtract(b.time, a.time))
                 let segElapsed = CMTimeGetSeconds(CMTimeSubtract(time, a.time))
                 let t = segDur > 0 ? segElapsed / segDur : 0
-                let eased = easeInOutCubic(t)
+                let eased = easeOutCubic(t)
                 return CGPoint(
                     x: a.point.x + (b.point.x - a.point.x) * eased,
                     y: a.point.y + (b.point.y - a.point.y) * eased
@@ -88,12 +90,8 @@ enum ZoomInterpolator {
         return keyframes.last!.point
     }
 
-    private static func easeInOutCubic(_ t: Double) -> Double {
-        if t < 0.5 {
-            return 4 * t * t * t
-        } else {
-            let u = -2 * t + 2
-            return 1 - (u * u * u) / 2
-        }
+    private static func easeOutCubic(_ t: Double) -> Double {
+        let u = 1 - t
+        return 1 - u * u * u
     }
 }

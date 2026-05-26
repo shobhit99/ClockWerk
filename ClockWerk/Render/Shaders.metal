@@ -57,7 +57,9 @@ struct VideoUniforms {
     float shadowOpacity;          // 0..1
     float videoSamplingScale;     // zoom factor (1.0 = no zoom)
     float2 videoSamplingOffset;   // focus point in normalised [0,1] video coords
-    float _pad;
+    float2 motionBlurVec;         // displacement in `local` (sampling) space across the exposure window
+    float _pad0;
+    float _pad1;
 };
 
 // Signed distance to a rounded rectangle
@@ -93,8 +95,20 @@ fragment float4 video_fragment(
         float2 local = (fragPixel - u.videoRectOrigin) / u.videoRectSize;
         // Apply zoom around the focus point. When videoSamplingScale = 1.0, this is a no-op.
         local = (local - u.videoSamplingOffset) / u.videoSamplingScale + u.videoSamplingOffset;
-        local = clamp(local, float2(0.0), float2(1.0));
-        float4 sampleColor = videoTex.sample(s, local);
+
+        // Directional motion blur: average N samples along the focus-velocity direction
+        // (`motionBlurVec` already encodes "Δfocus × (1 - 1/zoom)" — the displacement in
+        // sampling space caused by camera motion over the exposure window). When the
+        // camera is stationary, motionBlurVec is zero and all samples land at `local`
+        // — i.e. the unblurred path with effectively a single sample.
+        const int N = 12;
+        float4 colorSum = float4(0.0);
+        for (int i = 0; i < N; i++) {
+            float t = (float(i) / float(N - 1)) - 0.5; // -0.5 .. 0.5
+            float2 sampleLocal = clamp(local + u.motionBlurVec * t, float2(0.0), float2(1.0));
+            colorSum += videoTex.sample(s, sampleLocal);
+        }
+        float4 sampleColor = colorSum / float(N);
         // AA edge: feather the last pixel for smooth corners
         float edgeAlpha = saturate(1.0 - smoothstep(-1.0, 0.0, d));
         outColor = float4(sampleColor.rgb, sampleColor.a * edgeAlpha);
