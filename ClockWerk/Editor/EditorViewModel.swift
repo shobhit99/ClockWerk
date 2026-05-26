@@ -16,6 +16,20 @@ final class EditorViewModel: ObservableObject {
 
     private(set) var undoManager: UndoManager?
 
+    // MARK: - Selection
+
+    /// ID of the currently-selected zoom block in the timeline. `nil` when no block
+    /// is selected (the inspector then shows the all-blocks list view). Editor UI
+    /// state only — not persisted to edits.json.
+    @Published var selectedZoomBlockID: UUID?
+
+    /// The zoom block currently selected by `selectedZoomBlockID`, or `nil` if no
+    /// selection or the ID no longer exists (e.g., after an undo that removed it).
+    var selectedZoomBlock: ZoomBlock? {
+        guard let id = selectedZoomBlockID else { return nil }
+        return project.zoomBlocks.first { $0.id == id }
+    }
+
     private var pendingMutationSnapshot: (name: String, project: Project)?
 
     func attachUndoManager(_ manager: UndoManager?) {
