@@ -81,6 +81,19 @@ final class EditorViewModel: ObservableObject {
         }
     }
 
+    /// Replace a zoom block (matched by ID) with the given updated value. Atomic
+    /// undo entry. If no block with that ID exists, this is a no-op (no mutation,
+    /// no undo entry). Use `beginMutation`/`change`/`endMutation` for slider/drag
+    /// gestures instead — this is for one-shot updates (toggles, picker changes).
+    func updateZoomBlock(_ block: ZoomBlock, actionName: String = "Edit Zoom") {
+        guard project.zoomBlocks.contains(where: { $0.id == block.id }) else { return }
+        mutate(actionName) { project in
+            if let idx = project.zoomBlocks.firstIndex(where: { $0.id == block.id }) {
+                project.zoomBlocks[idx] = block
+            }
+        }
+    }
+
     let playback: PlaybackController
     let compositor: Compositor
     let resources: RenderResources

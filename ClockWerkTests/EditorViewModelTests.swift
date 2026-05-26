@@ -194,4 +194,56 @@ extension EditorViewModelTests {
         XCTAssertEqual(vm.project.zoomBlocks[0].zoomLevel, 2.5, accuracy: 0.0001)
         XCTAssertNil(vm.selectedZoomBlockID, "Selection is UI state outside the mutate snapshot — undo restores project data only, not selection.")
     }
+
+    func test_updateZoomBlock_replacesByIDAndRegistersUndo() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        let undoManager = UndoManager()
+        vm.attachUndoManager(undoManager)
+
+        let id = UUID()
+        let block = ZoomBlock(
+            id: id,
+            startTime: CMTime(seconds: 1, preferredTimescale: 600),
+            endTime: CMTime(seconds: 3, preferredTimescale: 600),
+            easeInDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
+            easeOutDuration: CMTime(seconds: 0.6, preferredTimescale: 600),
+            zoomLevel: 2.0,
+            focusKeyframes: [FocusKeyframe(time: CMTime(seconds: 1, preferredTimescale: 600), point: CGPoint(x: 0.5, y: 0.5))],
+            source: .manual
+        )
+        vm.project.zoomBlocks = [block]
+
+        var updated = block
+        updated.zoomLevel = 3.5
+        vm.updateZoomBlock(updated)
+
+        XCTAssertEqual(vm.project.zoomBlocks[0].zoomLevel, 3.5, accuracy: 0.0001)
+
+        undoManager.undo()
+        XCTAssertEqual(vm.project.zoomBlocks[0].zoomLevel, 2.0, accuracy: 0.0001)
+    }
+
+    func test_updateZoomBlock_unknownID_isNoOp() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        vm.attachUndoManager(UndoManager())
+
+        let ghost = ZoomBlock(
+            id: UUID(),
+            startTime: CMTime(seconds: 1, preferredTimescale: 600),
+            endTime: CMTime(seconds: 3, preferredTimescale: 600),
+            easeInDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
+            easeOutDuration: CMTime(seconds: 0.6, preferredTimescale: 600),
+            zoomLevel: 2.0,
+            focusKeyframes: [FocusKeyframe(time: CMTime(seconds: 1, preferredTimescale: 600), point: CGPoint(x: 0.5, y: 0.5))],
+            source: .manual
+        )
+
+        let before = vm.project.zoomBlocks
+        vm.updateZoomBlock(ghost)
+        XCTAssertEqual(vm.project.zoomBlocks, before, "updating an unknown block ID must not mutate the project")
+    }
 }
