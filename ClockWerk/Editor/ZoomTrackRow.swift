@@ -64,6 +64,21 @@ struct ZoomTrackRow: View {
             }
         }
         .frame(height: Self.height)
+        .focusable()
+        .onKeyPress(.delete) {
+            if let id = viewModel.selectedZoomBlockID {
+                viewModel.deleteZoomBlock(id)
+                return .handled
+            }
+            return .ignored
+        }
+        .onKeyPress(.deleteForward) {
+            if let id = viewModel.selectedZoomBlockID {
+                viewModel.deleteZoomBlock(id)
+                return .handled
+            }
+            return .ignored
+        }
     }
 
     @ViewBuilder
