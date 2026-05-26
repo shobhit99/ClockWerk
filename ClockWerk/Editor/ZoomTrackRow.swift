@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreMedia
+import AppKit
 
 /// Second timeline track that renders the project's zoom blocks as colored
 /// rectangles. Supports tap-to-select, drag-to-move (body), and
@@ -48,6 +49,21 @@ struct ZoomTrackRow: View {
                             viewModel.selectedZoomBlockID = block.id
                         }
                         .gesture(dragGesture(for: block, width: width, duration: durationSeconds))
+                        .onContinuousHover { phase in
+                            switch phase {
+                            case .active(let location):
+                                let mode = dragModeFor(startLocationX: location.x,
+                                                       block: block,
+                                                       width: width,
+                                                       duration: durationSeconds)
+                                switch mode {
+                                case .leftEdge, .rightEdge: NSCursor.resizeLeftRight.set()
+                                case .body:                  NSCursor.arrow.set()
+                                }
+                            case .ended:
+                                NSCursor.arrow.set()
+                            }
+                        }
                 }
 
                 // Playhead
@@ -93,6 +109,22 @@ struct ZoomTrackRow: View {
                 RoundedRectangle(cornerRadius: 4)
                     .stroke(Color.white.opacity(isSelected ? 0.9 : 0.0), lineWidth: 1.5)
             )
+            .overlay(alignment: .leading) {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(Color.white.opacity(0.85))
+                        .frame(width: 3, height: Self.height - 10)
+                        .padding(.leading, 4)
+                }
+            }
+            .overlay(alignment: .trailing) {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(Color.white.opacity(0.85))
+                        .frame(width: 3, height: Self.height - 10)
+                        .padding(.trailing, 4)
+                }
+            }
     }
 
     private func fractionFor(_ time: CMTime, duration: Double) -> CGFloat {
@@ -150,7 +182,7 @@ struct ZoomTrackRow: View {
         let blockEndFrac   = fractionFor(block.endTime,   duration: duration)
         let blockWidth     = (blockEndFrac - blockStartFrac) * width
         guard blockWidth >= 24 else { return .body }
-        let edge: CGFloat = 8
+        let edge: CGFloat = 12
         if localX <= edge { return .leftEdge }
         if localX >= blockWidth - edge { return .rightEdge }
         return .body
