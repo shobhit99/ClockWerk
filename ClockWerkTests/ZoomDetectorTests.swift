@@ -49,6 +49,34 @@ final class ZoomDetectorTests: XCTestCase {
         XCTAssertEqual(blocks[1].focusKeyframes[0].point.x, 1500.0 / 1920.0, accuracy: 0.001)
     }
 
+    func test_farApartBlocks_doNotOverlap() {
+        let events: [CursorEvent] = [
+            .click(button: .left, x: 200, y: 540, t: 2.0, phase: .down),
+            .click(button: .left, x: 1500, y: 540, t: 2.8, phase: .down),
+            .click(button: .left, x: 300, y: 900, t: 4.0, phase: .down),
+        ]
+        let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize)
+
+        XCTAssertEqual(blocks.count, 3)
+        for pair in zip(blocks, blocks.dropFirst()) {
+            XCTAssertLessThanOrEqual(
+                CMTimeGetSeconds(pair.0.endTime),
+                CMTimeGetSeconds(pair.1.startTime),
+                "auto-generated zoom blocks must not overlap on the timeline"
+            )
+        }
+    }
+
+    func test_nearlyImmediateFarClick_dropsTooShortPreviousBlockInsteadOfOverlapping() {
+        let e1 = CursorEvent.click(button: .left, x: 200, y: 540, t: 2.0, phase: .down)
+        let e2 = CursorEvent.click(button: .left, x: 1500, y: 540, t: 2.1, phase: .down)
+        let blocks = ZoomDetector.detect(events: [e1, e2], recordingDuration: duration, videoSize: videoSize)
+
+        XCTAssertEqual(blocks.count, 1)
+        XCTAssertEqual(blocks[0].focusKeyframes[0].point.x, 1500.0 / 1920.0, accuracy: 0.001)
+        XCTAssertEqual(CMTimeGetSeconds(blocks[0].startTime), 1.9, accuracy: 0.01)
+    }
+
     func test_clickNearEnd_blockClampedToRecordingDuration() {
         let event = CursorEvent.click(button: .left, x: 960, y: 540, t: 29.0, phase: .down)
         let blocks = ZoomDetector.detect(events: [event], recordingDuration: duration, videoSize: videoSize)

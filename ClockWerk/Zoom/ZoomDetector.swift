@@ -78,6 +78,21 @@ enum ZoomDetector {
 
         var output: [ZoomBlock] = []
 
+        func clampLastBlockEnd(to nextStart: Double) {
+            guard !output.isEmpty else { return }
+            var previous = output.removeLast()
+            let previousEnd = CMTimeGetSeconds(previous.endTime)
+            guard previousEnd > nextStart else {
+                output.append(previous)
+                return
+            }
+
+            let clampedEnd = CMTime(seconds: nextStart, preferredTimescale: timescale)
+            previous.endTime = CMTimeMaximum(previous.startTime, clampedEnd)
+            previous.focusKeyframes = previous.focusKeyframes.filter { $0.time <= previous.endTime }
+            output.append(previous)
+        }
+
         for click in clicks {
             let clickFocus = CGPoint(
                 x: click.x / max(videoSize.width, 1),
@@ -174,6 +189,7 @@ enum ZoomDetector {
 
             let start = max(click.time - options.preLead, 0)
             let end = min(click.time + options.postHold, durationSec)
+            clampLastBlockEnd(to: start)
             let block = ZoomBlock(
                 id: UUID(),
                 startTime: CMTime(seconds: start, preferredTimescale: timescale),
@@ -188,6 +204,7 @@ enum ZoomDetector {
         }
 
         return output.filter { block in
+            !block.focusKeyframes.isEmpty &&
             CMTimeGetSeconds(block.endTime) - CMTimeGetSeconds(block.startTime) >= options.minBlockDuration
         }
     }
