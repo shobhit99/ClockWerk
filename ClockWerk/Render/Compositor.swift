@@ -14,7 +14,11 @@ final class Compositor {
     }
 
     /// Render the canvas into the given Metal texture. Caller owns the texture's lifecycle.
-    func render(_ canvas: Canvas, time: CMTime, into target: any MTLTexture) {
+    /// `synchronous: true` blocks the calling thread until the GPU finishes drawing —
+    /// required by the export pipeline, which reads back the CVPixelBuffer that backs
+    /// the texture immediately after this returns. The preview path passes `false` so
+    /// the main thread isn't stalled every frame.
+    func render(_ canvas: Canvas, time: CMTime, into target: any MTLTexture, synchronous: Bool = true) {
         let descriptor = MTLRenderPassDescriptor()
         descriptor.colorAttachments[0].texture = target
         descriptor.colorAttachments[0].loadAction = .clear
@@ -36,6 +40,8 @@ final class Compositor {
         }
         encoder.endEncoding()
         commandBuffer.commit()
-        commandBuffer.waitUntilCompleted()
+        if synchronous {
+            commandBuffer.waitUntilCompleted()
+        }
     }
 }
