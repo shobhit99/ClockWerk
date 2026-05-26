@@ -67,6 +67,20 @@ final class EditorViewModel: ObservableObject {
         undoManager?.setActionName(pending.name)
     }
 
+    // MARK: - Zoom block mutations
+
+    /// Delete a zoom block by ID. Registered as one undo entry ("Delete Zoom").
+    /// If the deleted block was selected, the selection is also cleared (and restored
+    /// by undo — selectedZoomBlock will resolve again once the block is back).
+    func deleteZoomBlock(_ id: UUID) {
+        mutate("Delete Zoom") { project in
+            project.zoomBlocks.removeAll { $0.id == id }
+        }
+        if selectedZoomBlockID == id {
+            selectedZoomBlockID = nil
+        }
+    }
+
     let playback: PlaybackController
     let compositor: Compositor
     let resources: RenderResources

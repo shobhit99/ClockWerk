@@ -140,4 +140,57 @@ extension EditorViewModelTests {
         XCTAssertEqual(vm.project.zoomBlocks.count, 0, "detector should NOT have run")
         XCTAssertTrue(vm.project.zoomAutoDetectionRun)
     }
+
+    func test_deleteZoomBlock_removesAndClearsSelection() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        vm.attachUndoManager(UndoManager())
+
+        let block = ZoomBlock(
+            id: UUID(),
+            startTime: CMTime(seconds: 1, preferredTimescale: 600),
+            endTime: CMTime(seconds: 3, preferredTimescale: 600),
+            easeInDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
+            easeOutDuration: CMTime(seconds: 0.6, preferredTimescale: 600),
+            zoomLevel: 2.0,
+            focusKeyframes: [FocusKeyframe(time: CMTime(seconds: 1, preferredTimescale: 600), point: CGPoint(x: 0.5, y: 0.5))],
+            source: .manual
+        )
+        vm.project.zoomBlocks = [block]
+        vm.selectedZoomBlockID = block.id
+
+        vm.deleteZoomBlock(block.id)
+
+        XCTAssertTrue(vm.project.zoomBlocks.isEmpty)
+        XCTAssertNil(vm.selectedZoomBlockID)
+    }
+
+    func test_deleteZoomBlock_undoRestoresBlockAndSelection() throws {
+        let bundle = try BundleFixtureBuilder.minimalValid(in: tmpDir)
+        let (recording, project) = try BundleReader.load(bundle)
+        let vm = try EditorViewModel(recording: recording, project: project, debounceSeconds: 10)
+        let undoManager = UndoManager()
+        vm.attachUndoManager(undoManager)
+
+        let block = ZoomBlock(
+            id: UUID(),
+            startTime: CMTime(seconds: 1, preferredTimescale: 600),
+            endTime: CMTime(seconds: 3, preferredTimescale: 600),
+            easeInDuration: CMTime(seconds: 0.4, preferredTimescale: 600),
+            easeOutDuration: CMTime(seconds: 0.6, preferredTimescale: 600),
+            zoomLevel: 2.5,
+            focusKeyframes: [FocusKeyframe(time: CMTime(seconds: 1, preferredTimescale: 600), point: CGPoint(x: 0.5, y: 0.5))],
+            source: .manual
+        )
+        vm.project.zoomBlocks = [block]
+
+        vm.deleteZoomBlock(block.id)
+        XCTAssertTrue(vm.project.zoomBlocks.isEmpty)
+
+        undoManager.undo()
+        XCTAssertEqual(vm.project.zoomBlocks.count, 1)
+        XCTAssertEqual(vm.project.zoomBlocks[0].id, block.id)
+        XCTAssertEqual(vm.project.zoomBlocks[0].zoomLevel, 2.5, accuracy: 0.0001)
+    }
 }
