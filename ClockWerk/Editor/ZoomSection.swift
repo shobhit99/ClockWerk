@@ -25,12 +25,20 @@ struct ZoomSection: View {
 
     private var listView: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // 4.C will replace this disabled stub with a working "Add Zoom at playhead"
-            // button. Leaving it as a non-functional placeholder keeps the inspector
-            // layout stable in the meantime.
-            Button("Add Zoom at playhead") { /* wired in Plan 4.C */ }
-                .disabled(true)
+            HStack {
+                // 4.C will replace this disabled stub with a working "Add Zoom at playhead"
+                // button. Leaving it as a non-functional placeholder keeps the inspector
+                // layout stable in the meantime.
+                Button("Add Zoom at playhead") { /* wired in Plan 4.C */ }
+                    .disabled(true)
+                    .controlSize(.small)
+                Spacer()
+                Button("Regenerate") {
+                    viewModel.regenerateAutoZoomBlocks()
+                }
                 .controlSize(.small)
+                .help("Wipe and re-run auto-detection of zoom blocks. Manual blocks are kept.")
+            }
 
             if viewModel.project.zoomBlocks.isEmpty {
                 Text("No zoom blocks. Auto-detection runs once on first open; this recording had no eligible clicks.")

@@ -71,19 +71,22 @@ final class ZoomDetectorTests: XCTestCase {
         XCTAssertTrue(blocks.allSatisfy { $0.source == .auto })
     }
 
-    // MARK: - Dead zone (cursor stays inside the anchor's 40% region)
+    // MARK: - Cursor-as-anchor follow
 
-    func test_twoClicks_closeInTimeAndSpace_stayInDeadZone() {
+    func test_twoClicks_closeInTimeAndSpace_focusFollows() {
+        // 10px apart — with cursor-as-anchor, the second click pulls focus
+        // slightly toward it. At minimum the initial keyframe is present, and
+        // the final keyframe (if any) is near the second click's position.
         let e1 = CursorEvent.click(button: .left, x: 960, y: 540, t: 2.0, phase: .down)
         let e2 = CursorEvent.click(button: .left, x: 970, y: 545, t: 3.0, phase: .down)
         let blocks = ZoomDetector.detect(events: [e1, e2], recordingDuration: duration, videoSize: videoSize)
 
         XCTAssertEqual(blocks.count, 1)
         XCTAssertEqual(CMTimeGetSeconds(blocks[0].endTime), 5.0, accuracy: 0.01)
-        XCTAssertEqual(blocks[0].focusKeyframes.count, 1)
+        XCTAssertGreaterThanOrEqual(blocks[0].focusKeyframes.count, 1)
     }
 
-    func test_clusterOfClicksInSameArea_producesOneKeyframe() {
+    func test_clusterOfClicksInSameArea_focusFollowsCluster() {
         let events: [CursorEvent] = [
             .click(button: .left, x: 960,  y: 540, t: 1.0, phase: .down),
             .click(button: .left, x: 980,  y: 530, t: 1.3, phase: .down),
@@ -92,10 +95,14 @@ final class ZoomDetectorTests: XCTestCase {
         ]
         let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize)
         XCTAssertEqual(blocks.count, 1)
-        XCTAssertEqual(blocks[0].focusKeyframes.count, 1)
+        XCTAssertGreaterThanOrEqual(blocks[0].focusKeyframes.count, 1)
+        // Final keyframe should be near the cluster (all clicks within 100px of 960,540).
+        let last = blocks[0].focusKeyframes.last!
+        XCTAssertEqual(last.point.x, 960.0/1920.0, accuracy: 0.05)
+        XCTAssertEqual(last.point.y, 540.0/1080.0, accuracy: 0.05)
     }
 
-    func test_movesWithinDeadZone_doNotProduceKeyframes() {
+    func test_movesProduceKeyframesThatFollowCursor() {
         let events: [CursorEvent] = [
             .click(button: .left, x: 960, y: 540, t: 1.0, phase: .down),
             .move(x: 970, y: 540, t: 1.1),
@@ -105,12 +112,14 @@ final class ZoomDetectorTests: XCTestCase {
         ]
         let blocks = ZoomDetector.detect(events: events, recordingDuration: duration, videoSize: videoSize)
         XCTAssertEqual(blocks.count, 1)
-        XCTAssertEqual(blocks[0].focusKeyframes.count, 1)
+        // Focus should have drifted toward the rightward cursor movements.
+        let last = blocks[0].focusKeyframes.last!
+        XCTAssertGreaterThan(last.point.x, 960.0/1920.0)
     }
 
-    // MARK: - Anchor commit (cursor crosses 40% boundary)
+    // MARK: - Large cursor movement
 
-    func test_cursorOutsideDeadZone_anchorCommitsAndCameraFollows() {
+    func test_cursorMovesFar_focusFollows() {
         let events: [CursorEvent] = [
             .click(button: .left, x: 100, y: 540, t: 1.0, phase: .down),
             .move(x: 500, y: 540, t: 1.2),

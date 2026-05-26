@@ -94,6 +94,29 @@ final class EditorViewModel: ObservableObject {
         }
     }
 
+    /// Wipe all auto-detected zoom blocks and re-run the detector against the
+    /// recording's cursor events. Manual blocks are preserved. Useful after the
+    /// auto-detection algorithm changes (e.g., during dev) and for users who
+    /// want to start over without losing their hand-crafted blocks. Atomic
+    /// undo entry ("Regenerate Auto-Zooms"). Selection is cleared because the
+    /// previously-selected block may no longer exist.
+    func regenerateAutoZoomBlocks() {
+        let detected = ZoomDetector.detect(
+            events: recording.cursorEvents,
+            recordingDuration: recording.duration,
+            videoSize: CGSize(
+                width: recording.metadata.video.width,
+                height: recording.metadata.video.height
+            )
+        )
+        mutate("Regenerate Auto-Zooms") { project in
+            project.zoomBlocks.removeAll { $0.source == .auto }
+            project.zoomBlocks.append(contentsOf: detected)
+            project.zoomBlocks.sort { $0.startTime < $1.startTime }
+        }
+        selectedZoomBlockID = nil
+    }
+
     let playback: PlaybackController
     let compositor: Compositor
     let resources: RenderResources

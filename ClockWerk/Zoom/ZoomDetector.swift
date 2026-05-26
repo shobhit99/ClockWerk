@@ -84,24 +84,18 @@ enum ZoomDetector {
                     let newEnd = min(click.time + options.postHold, durationSec)
                     extended.endTime = CMTime(seconds: newEnd, preferredTimescale: timescale)
 
-                    // Anchor-based follow camera with EMA smoothing. The "anchor" is a
-                    // stable marked coordinate — it only jumps when the cursor crosses
-                    // the dead-zone boundary around it. The visible focus is an
-                    // EMA-smoothed chase of the anchor: tiny cursor wobbles within
-                    // the 40% dead zone never touch the anchor, so the camera doesn't
-                    // move. When the cursor pushes outside, the anchor jumps to the
-                    // cursor's current position and the focus eases toward it.
+                    // Cursor-as-anchor follow camera with EMA smoothing. The focus
+                    // directly chases the live cursor position through an EMA filter —
+                    // no dead zone. At steady state the cursor sits at the visible
+                    // centre of the zoomed frame. The EMA absorbs tiny wobbles so the
+                    // camera stays smooth without drifting away from the cursor.
                     if let lastKey = extended.focusKeyframes.last {
                         let lastKeyTime = CMTimeGetSeconds(lastKey.time)
-                        let z = max(extended.zoomLevel, 1.0)
-                        let deadHalfW = (videoSize.width / z) * 0.5 * options.panDeadZoneRatio
-                        let deadHalfH = (videoSize.height / z) * 0.5 * options.panDeadZoneRatio
                         let lastKeyPx = CGPoint(
                             x: lastKey.point.x * videoSize.width,
                             y: lastKey.point.y * videoSize.height
                         )
 
-                        var anchor = lastKeyPx
                         var smoothedFocus = lastKeyPx
                         var lastEmittedFocus = lastKeyPx
                         var lastSampleTime = lastKeyTime
@@ -113,19 +107,16 @@ enum ZoomDetector {
 
                         var emittedHold = false
                         for sample in samples {
-                            // Anchor stays put until the cursor moves >40% of the
-                            // visible frame from it; then it jumps to the cursor.
-                            let dx = sample.x - anchor.x
-                            let dy = sample.y - anchor.y
-                            if abs(dx) > deadHalfW || abs(dy) > deadHalfH {
-                                anchor = CGPoint(x: sample.x, y: sample.y)
-                            }
+                            // Cursor-as-anchor: target is the live cursor position. EMA
+                            // filters tiny wobbles so the camera stays smooth; at
+                            // steady state the cursor sits at the visible centre.
+                            let targetX = sample.x
+                            let targetY = sample.y
 
-                            // EMA: smoothedFocus eases toward the anchor.
                             let dt = max(sample.t - lastSampleTime, 0.0)
                             let alpha = 1.0 - exp(-dt / max(options.followTau, 0.001))
-                            smoothedFocus.x += alpha * (anchor.x - smoothedFocus.x)
-                            smoothedFocus.y += alpha * (anchor.y - smoothedFocus.y)
+                            smoothedFocus.x += alpha * (targetX - smoothedFocus.x)
+                            smoothedFocus.y += alpha * (targetY - smoothedFocus.y)
                             lastSampleTime = sample.t
 
                             let movedX = abs(smoothedFocus.x - lastEmittedFocus.x)
