@@ -57,7 +57,7 @@ struct EditorView: View {
                 TransportControls(playback: viewModel.playback)
                     .padding(.vertical, 8)
                 TimelineView(viewModel: viewModel, playback: viewModel.playback)
-                    .frame(height: 56)
+                    .frame(height: 96)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             }

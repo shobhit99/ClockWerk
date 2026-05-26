@@ -10,6 +10,13 @@ struct TimelineView: View {
     private enum HandleSide { case `in`, out }
 
     var body: some View {
+        VStack(spacing: 8) {
+            trimRow
+            ZoomTrackRow(viewModel: viewModel, playback: playback)
+        }
+    }
+
+    private var trimRow: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
             let durationSeconds = CMTimeGetSeconds(viewModel.recording.duration)
@@ -52,6 +59,7 @@ struct TimelineView: View {
                 playback.seek(to: t)
             }
         }
+        .frame(height: 56)
     }
 
     @ViewBuilder
