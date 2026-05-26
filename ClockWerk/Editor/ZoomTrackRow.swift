@@ -189,7 +189,7 @@ struct ZoomTrackRow: View {
         width: CGFloat,
         duration: Double
     ) -> some Gesture {
-        DragGesture(minimumDistance: 1, coordinateSpace: .local)
+        DragGesture(minimumDistance: 1, coordinateSpace: .global)
             .onChanged { value in
                 if activeDrag == nil {
                     activeDrag = (block.id, mode, block.startTime, block.endTime)
